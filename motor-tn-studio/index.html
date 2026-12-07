@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor T-N Studio — 준비 중</title>
+<meta name="description" content="모터 토크-회전수(T-N) 커브를 입력하고 시각화하는 웹 툴. 준비 중입니다.">
+<meta property="og:title" content="Motor T-N Studio">
+<meta property="og:description" content="모터 토크-회전수(T-N) 커브 시각화 툴 — 준비 중">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 46V26h8v20zM28 46V18h8v28zM44 46V32h8v14z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #17223b;
+    --line: #2a3a5c;
+    --text: #e8eefb;
+    --muted: #97a6c4;
+    --accent: #38bdf8;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --line: #dfe6f2;
+      --text: #17233c;
+      --muted: #5f6f8c;
+      --accent: #0d6efd;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+                 "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 30px 30px;
+    box-shadow: 0 18px 50px rgba(8, 15, 30, 0.18);
+  }
+  .mark {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 1.55rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.4px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0 0 22px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 26px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+  }
+  .preview {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px 10px;
+    margin-bottom: 24px;
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+  }
+  .preview svg { display: block; width: 100%; height: auto; }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 26px;
+    display: grid;
+    gap: 10px;
+  }
+  li {
+    font-size: 0.93rem;
+    color: var(--text);
+    padding-left: 22px;
+    position: relative;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 0.62em;
+    width: 6px; height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0.75;
+  }
+  li span { color: var(--muted); }
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    justify-content: space-between;
+  }
+  footer a { color: var(--muted); text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="Motor T-N Studio">
+    <rect width="64" height="64" rx="14" fill="#0f172a"/>
+    <path d="M10 48h44" stroke="#2a3a5c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14 44C22 44 26 20 44 20" stroke="#38bdf8" stroke-width="3.5"
+          fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <h1>Motor T-N Studio</h1>
+  <p class="sub">모터 토크–회전수(T-N) 커브 시각화 툴 · Motor Torque–Speed Curve Tool</p>
+
+  <div class="badge"><span class="dot" aria-hidden="true"></span>준비 중 · Coming soon</div>
+
+  <div class="preview" aria-hidden="true">
+    <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+      <g stroke="#2a3a5c" stroke-width="1" opacity="0.6">
+        <line x1="30" y1="100" x2="310" y2="100"/>
+        <line x1="30" y1="10" x2="30" y2="100"/>
+      </g>
+      <path d="M30 30 C110 30 150 96 310 96" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+      <path d="M30 30 C110 30 150 96 310 96 L310 100 L30 100 Z" fill="#38bdf8" opacity="0.10"/>
+      <circle cx="118" cy="30" r="3.5" fill="#38bdf8"/>
+    </svg>
+  </div>
+
+  <ul>
+    <li>T-N 커브 데이터 입력·편집 <span>(Torque–Speed point entry)</span></li>
+    <li>그래프 시각화와 축·단위 표시 <span>(Chart with axis and units)</span></li>
+    <li>PNG 이미지 / CSV 내보내기 <span>(Export PNG or CSV)</span></li>
+    <li>PC·모바일 반응형 화면 <span>(Responsive on desktop and mobile)</span></li>
+  </ul>
+
+  <footer>
+    <span>곧 열립니다 · Opening soon</span>
+    <a href="https://github.com/kangyoungrok/hub">GitHub 저장소</a>
+  </footer>
+</main>
+</body>
+</html>

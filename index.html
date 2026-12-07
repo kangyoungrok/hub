@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kangyoungrok — Hub</title>
+<meta name="description" content="강영록 님의 웹 툴 모음">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0f172a; --panel:#17223b; --line:#2a3a5c; --text:#e8eefb; --muted:#97a6c4; --accent:#38bdf8; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f8fc; --panel:#fff; --line:#dfe6f2; --text:#17233c; --muted:#5f6f8c; --accent:#0d6efd; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+                 "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  main { width: 100%; max-width: 520px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 22px; }
+  .card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 16px 18px; text-decoration: none; color: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .ico {
+    flex: none; width: 38px; height: 38px; border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    display: grid; place-items: center; color: var(--accent); font-weight: 700;
+  }
+  .card h2 { font-size: 1rem; margin: 0; font-weight: 600; }
+  .card p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+  footer { margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
+  footer a { color: var(--muted); text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>kangyoungrok</h1>
+  <p class="sub">웹 툴 모음 · Web tools</p>
+
+  <a class="card" href="./motor-tn-studio/">
+    <span class="ico" aria-hidden="true">TN</span>
+    <span>
+      <h2>Motor T-N Studio</h2>
+      <p>모터 토크–회전수(T-N) 커브 시각화 툴 · 준비 중</p>
+    </span>
+  </a>
+
+  <footer>
+    <a href="https://github.com/kangyoungrok/hub">GitHub 저장소</a>
+  </footer>
+</main>
+</body>
+</html>
