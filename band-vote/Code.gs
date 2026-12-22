@@ -850,23 +850,25 @@ function parseYoutube_(input) {
   if (raw.length > CONFIG.MAX_URL) return { error: '유튜브 링크가 너무 길어요.' };
 
   var candidate = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
-  var u;
-  try {
-    u = new URL(candidate);
-  } catch (err) {
-    return { error: '유튜브 링크 형식을 확인해 주세요. (예: https://youtu.be/영상ID)' };
-  }
+  var m = candidate.match(/^https?:\/\/([^\/?#]+)([^?#]*)(\?[^#]*)?/i);
+  if (!m) return { error: '유튜브 링크 형식을 확인해 주세요. (예: https://youtu.be/영상ID)' };
 
-  var host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+  var host = m[1].toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '').replace(/^m\./, '');
+  var path = m[2] || '';
+  var query = m[3] ? m[3].slice(1) : '';
   var id = '';
   if (host === 'youtu.be') {
-    var seg = u.pathname.split('/').filter(function (x) { return !!x; });
+    var seg = path.split('/').filter(function (x) { return !!x; });
     id = seg[0] || '';
-  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    if (u.pathname === '/watch') {
-      id = u.searchParams.get('v') || '';
+  } else if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+    if (path === '/watch' || path === '/watch/') {
+      var qs = query.split('&');
+      for (var i = 0; i < qs.length; i++) {
+        var kv = qs[i].split('=');
+        if (kv[0] === 'v') { id = kv[1] || ''; break; }
+      }
     } else {
-      var parts = u.pathname.split('/').filter(function (x) { return !!x; });
+      var parts = path.split('/').filter(function (x) { return !!x; });
       if (parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live' || parts[0] === 'v') {
         id = parts[1] || '';
       }
