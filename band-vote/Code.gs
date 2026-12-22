@@ -20,6 +20,9 @@
  */
 
 var CONFIG = {
+  // 비워 두면 이 스크립트가 바인딩된 스프레드시트를 사용합니다.
+  // 웹 앱에서 시트를 찾지 못할 때만 시트 주소의 /d/ 뒤 ID를 넣어 주세요.
+  SPREADSHEET_ID: '',
   MAX_VOTES: 3,
   SONGS_SHEET: 'songs',
   VOTES_SHEET: 'votes',
@@ -195,6 +198,9 @@ function toggleVote_(body) {
 
 function getSpreadsheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss && CONFIG.SPREADSHEET_ID) {
+    ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  }
   if (!ss) {
     throw appError_('NO_SPREADSHEET', '스프레드시트에 바인딩된 스크립트가 아니에요. 시트의 [확장 프로그램 > Apps Script]에서 열어 배포해 주세요.');
   }

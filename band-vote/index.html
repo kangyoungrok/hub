@@ -1471,6 +1471,12 @@
 
     dom.addBtn.addEventListener('click', onAddClick);
     dom.addForm.addEventListener('submit', onAddSubmit);
+    [[dom.fArtist, dom.errArtist], [dom.fTitle, dom.errTitle], [dom.fUrl, dom.errUrl], [dom.fBy, dom.errBy], [dom.fMemo, dom.errMemo]].forEach(([input, errEl]) => {
+      input.addEventListener('input', () => {
+        clearFieldError(input, errEl);
+        dom.addFormErr.hidden = true;
+      });
+    });
     dom.addCancel.addEventListener('click', () => { closeSheet('addSheet'); resetAddForm(); });
 
     dom.refreshBtn.addEventListener('click', async () => {
