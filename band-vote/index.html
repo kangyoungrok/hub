@@ -366,6 +366,81 @@
   .toast.error { background: #8f1d12; }
   .toast.warn { background: #7c4a03; }
 
+  /* ── 자동 정보 (앨범아트·난이도·태그·곡 정보) ── */
+  .song-head { display: flex; align-items: flex-start; gap: 10px; }
+  .art {
+    flex: none; width: 46px; height: 46px; border-radius: 10px;
+    object-fit: cover; background: #ebe5da; display: block;
+  }
+  .song-head .title-block { flex: 1; min-width: 0; }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 9px; }
+  .difficulty {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px 3px 7px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 800; color: var(--accent-dark); background: var(--accent-soft);
+  }
+  .stars { display: inline-flex; gap: 1px; color: #d97706; }
+  .stars .star { display: inline-flex; }
+  .stars .star svg { display: block; }
+  .stars .star.off { color: #e3d6c2; }
+  .tag {
+    padding: 3px 8px; border-radius: 999px;
+    background: #f1ebe0; color: var(--ink-soft); font-size: 11.5px; font-weight: 700;
+  }
+  .summary {
+    margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .song-info {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px;
+    margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .song-info .sep { color: var(--line-strong); }
+  .link-btn.ai { color: var(--accent-dark); background: var(--accent-soft); margin-left: 2px; }
+  .link-btn.ai[disabled] { opacity: .6; }
+
+  /* ── 곡 추천 폼: 자동 정보 미리보기 · 접기 영역 ── */
+  .preview {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 8px; padding: 9px 11px;
+    border: 1px solid var(--line); border-radius: 13px; background: #faf6ee;
+  }
+  .preview.is-empty { background: #f6f0e5; }
+  .preview-art {
+    flex: none; width: 42px; height: 42px; border-radius: 9px; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: var(--accent-dark); font-size: 18px;
+  }
+  .preview-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-text { flex: 1; min-width: 0; }
+  .preview-title { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .preview.is-empty .preview-title { color: var(--ink-soft); }
+  .preview-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .auto-hint { margin: 0 0 12px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .more { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 13px; background: #faf6ee; }
+  .more > summary {
+    display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 13px;
+    font-size: 13px; font-weight: 700; color: var(--ink-soft); cursor: pointer; list-style: none;
+  }
+  .more > summary::-webkit-details-marker { display: none; }
+  .more > summary small { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .more > summary .chev { display: inline-flex; margin-left: auto; color: var(--muted); transition: transform .15s ease; }
+  .more[open] > summary .chev { transform: rotate(180deg); }
+  .more-body { padding: 4px 13px 13px; border-top: 1px dashed var(--line); }
+  .more-body .field:first-child { margin-top: 10px; }
+  .rating-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .rating-picker { display: inline-flex; align-items: center; gap: 2px; }
+  .rating-picker button {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #d8cbb7;
+  }
+  .rating-picker button svg { width: 22px; height: 22px; display: block; }
+  .rating-picker button.on { color: #d97706; }
+  .rating-picker button:active { background: var(--accent-soft); }
+  .rating-label { font-size: 12.5px; font-weight: 800; color: var(--accent-dark); }
+  .rating-label.is-none { font-weight: 600; color: var(--muted); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   }
@@ -443,8 +518,8 @@
   </main>
 
   <footer class="foot">
-    밴드 추천곡 투표 · 같은 곡 중복 투표는 안 돼요 · 표는 다른 곡으로 옮길 수 있어요<br />
-    새로고침을 누르면 다른 멤버의 추천·투표가 보여요
+    밴드 추천곡 투표 · 아티스트와 곡명만 넣으면 유튜브·장르·난이도가 자동으로 붙어요<br />
+    같은 곡 중복 투표는 안 돼요 · 표는 다른 곡으로 옮길 수 있어요 · 새로고침하면 다른 멤버의 추천·투표가 보여요
   </footer>
 </div>
 
@@ -476,34 +551,57 @@
   <div class="sheet-grip" aria-hidden="true"></div>
   <div class="sheet-body">
     <h2 id="addTitle">곡 추천하기</h2>
-    <p class="desc">아티스트와 곡명은 꼭 필요해요. 유튜브 링크와 메모는 비워도 돼요.</p>
+    <p class="desc">아티스트와 곡명만 넣으면 돼요. 유튜브 링크와 곡 정보는 자동으로 붙어요.</p>
     <form id="addForm" novalidate>
       <div class="field">
         <label for="fArtist">아티스트 <span class="req">*</span></label>
-        <input id="fArtist" type="text" maxlength="40" placeholder="예: 부활" autocomplete="off" />
+        <input id="fArtist" type="text" maxlength="40" placeholder="예: 부활" autocomplete="off" enterkeyhint="next" />
         <p class="field-err" id="errArtist" hidden></p>
       </div>
       <div class="field">
         <label for="fTitle">곡명 <span class="req">*</span></label>
-        <input id="fTitle" type="text" maxlength="60" placeholder="예: 희야" autocomplete="off" />
+        <input id="fTitle" type="text" maxlength="60" placeholder="예: 희야" autocomplete="off" enterkeyhint="done" />
         <p class="field-err" id="errTitle" hidden></p>
       </div>
-      <div class="field">
-        <label for="fUrl">유튜브 링크 <span class="opt">선택</span></label>
-        <input id="fUrl" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false" />
-        <p class="field-err" id="errUrl" hidden></p>
-        <p class="hint">youtu.be / youtube.com 주소 모두 돼요</p>
+
+      <div id="autoPreview" class="preview" hidden aria-live="polite">
+        <span id="previewArt" class="preview-art" aria-hidden="true">♪</span>
+        <div class="preview-text">
+          <p class="preview-title" id="previewTitle"></p>
+          <p class="preview-sub" id="previewSub"></p>
+        </div>
       </div>
-      <div class="field">
-        <label for="fBy">추천인 <span class="req">*</span></label>
-        <input id="fBy" type="text" maxlength="12" placeholder="닉네임" autocomplete="off" />
-        <p class="field-err" id="errBy" hidden></p>
-      </div>
-      <div class="field">
-        <label for="fMemo">메모 <span class="opt">선택</span></label>
-        <textarea id="fMemo" maxlength="100" rows="2" placeholder="난이도 / 파트 / 참고 (예: 기타 솔로 있음 · 중급)"></textarea>
-        <p class="field-err" id="errMemo" hidden></p>
-      </div>
+      <p class="auto-hint" id="autoHint">등록하면 유튜브 링크·장르·길이·앨범아트가 자동으로 붙어요. 난이도·특징은 Gemini 키를 연결하면 자동으로 분석돼요.</p>
+
+      <details id="moreBox" class="more">
+        <summary>
+          <span>직접 수정 / 추가</span>
+          <small>선택</small>
+          <span class="chev" id="moreChev" aria-hidden="true"></span>
+        </summary>
+        <div class="more-body">
+          <div class="field">
+            <label for="fUrl">유튜브 링크 <span class="opt">선택</span></label>
+            <input id="fUrl" type="url" inputmode="url" maxlength="300" placeholder="비우면 검색 링크가 자동으로 붙어요" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <p class="field-err" id="errUrl" hidden></p>
+            <p class="hint">youtu.be / youtube.com 주소 모두 돼요. 직접 넣으면 그 영상이 우선이에요.</p>
+          </div>
+          <div class="field">
+            <label id="ratingLabel">난이도 직접 고르기 <span class="opt">선택</span></label>
+            <div class="rating-row">
+              <div id="ratingPicker" class="rating-picker" role="group" aria-labelledby="ratingLabel"></div>
+              <span id="ratingText" class="rating-label is-none">선택 안 함</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fMemo">메모 <span class="opt">선택</span></label>
+            <textarea id="fMemo" maxlength="100" rows="2" placeholder="하고 싶은 파트 / 참고 (예: 기타 솔로 있음)"></textarea>
+            <p class="field-err" id="errMemo" hidden></p>
+          </div>
+          <p class="hint" id="recByLine">추천인은 내 닉네임으로 자동 저장돼요.</p>
+        </div>
+      </details>
+
       <p class="form-err" id="addFormErr" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn-ghost" id="addCancel">취소</button>
@@ -533,18 +631,22 @@
   const CONFIG = {
     API_URL: '',
     MAX_VOTES: 3,
-    REQUEST_TIMEOUT_MS: 15000
+    REQUEST_TIMEOUT_MS: 15000,
+    ADD_TIMEOUT_MS: 45000,
+    ITUNES_TIMEOUT_MS: 6000
   };
 
   const LS_NICK = 'bandVote.nickname.v1';
-  const LS_DEMO = 'bandVote.demo.v1';
+  const LS_DEMO = 'bandVote.demo.v2';
   const MAX_NICK = 12;
+  const DIFFICULTY_LABELS = { 1: '입문', 2: '초중급', 3: '중급', 4: '중상급', 5: '상급' };
 
   const ICON = {
     pick: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.1c4.7 0 8.8 4.5 8.8 9.4 0 4.1-5.4 8.5-8.8 10.6-3.4-2.1-8.8-6.5-8.8-10.6 0-4.9 4.1-9.4 8.8-9.4Z"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>',
-    play: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'
+    play: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>'
   };
 
   const $ = (id) => document.getElementById(id);
@@ -561,8 +663,11 @@
     nickSheet: $('nickSheet'), nickForm: $('nickForm'), nickInput: $('nickInput'),
     nickErr: $('nickErr'), nickHint: $('nickHint'), nickCancel: $('nickCancel'), nickSave: $('nickSave'),
     addSheet: $('addSheet'), addForm: $('addForm'),
-    fArtist: $('fArtist'), fTitle: $('fTitle'), fUrl: $('fUrl'), fBy: $('fBy'), fMemo: $('fMemo'),
-    errArtist: $('errArtist'), errTitle: $('errTitle'), errUrl: $('errUrl'), errBy: $('errBy'), errMemo: $('errMemo'),
+    fArtist: $('fArtist'), fTitle: $('fTitle'), fUrl: $('fUrl'), fMemo: $('fMemo'),
+    errArtist: $('errArtist'), errTitle: $('errTitle'), errUrl: $('errUrl'), errMemo: $('errMemo'),
+    autoPreview: $('autoPreview'), previewArt: $('previewArt'), previewTitle: $('previewTitle'), previewSub: $('previewSub'),
+    autoHint: $('autoHint'), moreBox: $('moreBox'), moreChev: $('moreChev'),
+    ratingPicker: $('ratingPicker'), ratingText: $('ratingText'), recByLine: $('recByLine'),
     addFormErr: $('addFormErr'), addCancel: $('addCancel'), addSubmit: $('addSubmit')
   };
 
@@ -580,6 +685,9 @@
     loadError: null,
     loadedAt: 0,
     addPending: false,
+    addRating: 0,
+    reanalyzing: null,
+    aiEnabled: false,
     refreshing: false,
     highlightId: null
   };
@@ -634,6 +742,97 @@
     return { url: 'https://www.youtube.com/watch?v=' + id, videoId: id };
   }
 
+  function youtubeSearchUrl(artist, title) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent((String(artist || '') + ' ' + String(title || '')).replace(/\s+/g, ' ').trim());
+  }
+
+  /** 영상 ID가 있으면 그 영상으로, 없으면 검색 링크로 (버튼은 항상 달림) */
+  function youtubeLink(song) {
+    if (song.youtubeUrl) {
+      return {
+        href: song.youtubeUrl,
+        videoId: song.videoId || '',
+        mode: song.youtubeMode || (song.videoId ? 'auto_video' : 'manual')
+      };
+    }
+    return { href: youtubeSearchUrl(song.artist, song.title), videoId: '', mode: 'auto_search' };
+  }
+
+  function formatDurationMs(ms) {
+    const total = Math.round(Number(ms) / 1000);
+    if (!total || total <= 0) return '';
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function normalizeForMatch(v) {
+    return String(v || '').toLowerCase().replace(/[\s\-_()[\]'".,!?·]/g, '');
+  }
+
+  /* ── iTunes Search API (무키·CORS 허용) ── */
+  function scoreItunesResult(r, artist, title) {
+    const t = normalizeForMatch(title);
+    const a = normalizeForMatch(artist);
+    const rt = normalizeForMatch(r.trackName);
+    const ra = normalizeForMatch(r.artistName);
+    let score = 0;
+    if (rt && rt === t) score += 100;
+    else if (rt && t && (rt.includes(t) || t.includes(rt))) score += 45;
+    if (a && ra && (ra === a || ra.includes(a) || a.includes(ra))) score += 40;
+    if (/live|라이브|instrumental|inst\.|cover|karaoke|tribute/i.test(String(r.trackName || ''))) score -= 25;
+    if (r.trackTimeMillis) score += 1;
+    return score;
+  }
+
+  function pickItunesResult(results, artist, title) {
+    let best = null;
+    let bestScore = -Infinity;
+    results.forEach((r) => {
+      const s = scoreItunesResult(r, artist, title);
+      if (s > bestScore) { best = r; bestScore = s; }
+    });
+    return best;
+  }
+
+  function normalizeItunes(r) {
+    const date = String(r.releaseDate || '');
+    return {
+      genre: String(r.primaryGenreName || '').trim(),
+      releaseYear: /^\d{4}/.test(date) ? date.slice(0, 4) : '',
+      duration: formatDurationMs(r.trackTimeMillis),
+      artworkUrl: String(r.artworkUrl100 || r.artworkUrl60 || '').trim()
+        .replace(/100x100bb/, '300x300bb').replace(/60x60bb/, '300x300bb')
+    };
+  }
+
+  const itunesCache = new Map();
+
+  async function lookupItunes(artist, title) {
+    const term = (String(artist || '') + ' ' + String(title || '')).replace(/\s+/g, ' ').trim();
+    if (!term) return null;
+    if (itunesCache.has(term)) return itunesCache.get(term);
+    for (const country of ['kr', 'us']) {
+      try {
+        const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) +
+          '&entity=song&limit=5&country=' + country;
+        const res = await fetchWithTimeout(url, { cache: 'force-cache' }, CONFIG.ITUNES_TIMEOUT_MS);
+        if (!res.ok) continue;
+        const json = await res.json();
+        const results = Array.isArray(json && json.results) ? json.results : [];
+        if (!results.length) continue;
+        const best = pickItunesResult(results, artist, title);
+        if (best) {
+          const info = normalizeItunes(best);
+          itunesCache.set(term, info);
+          return info;
+        }
+      } catch (err) { /* 다음 국가 스토어로 */ }
+    }
+    itunesCache.set(term, null);
+    return null;
+  }
+
   class ApiError extends Error {
     constructor(code, message) {
       super(message || '요청을 처리하지 못했어요.');
@@ -641,9 +840,9 @@
     }
   }
 
-  async function fetchWithTimeout(url, options) {
+  async function fetchWithTimeout(url, options, timeoutMs) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || CONFIG.REQUEST_TIMEOUT_MS);
     try {
       return await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
     } finally {
@@ -672,7 +871,7 @@
     return parseApiResponse(res);
   }
 
-  async function apiPost(payload) {
+  async function apiPost(payload, timeoutMs) {
     let res;
     try {
       res = await fetchWithTimeout(CONFIG.API_URL, {
@@ -680,35 +879,114 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         redirect: 'follow'
-      });
+      }, timeoutMs || CONFIG.REQUEST_TIMEOUT_MS);
     } catch (err) { throw new ApiError('NETWORK', '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
     return parseApiResponse(res);
   }
 
+  function parseTags(v) {
+    if (Array.isArray(v)) return v.map(String).map((x) => x.trim()).filter(Boolean);
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return [];
+    if (s.charAt(0) === '[') {
+      try {
+        const arr = JSON.parse(s);
+        if (Array.isArray(arr)) return arr.map(String).map((x) => x.trim()).filter(Boolean);
+      } catch (err) { /* 쉼표 구분으로 */ }
+    }
+    return s.split(',').map((x) => x.trim()).filter(Boolean);
+  }
+
+  function numOrZero(v) {
+    const n = Number(v);
+    return isFinite(n) && n >= 1 && n <= 5 ? Math.round(n) : 0;
+  }
+
   function applyServerData(data) {
     const list = Array.isArray(data.songs) ? data.songs : [];
-    state.songs = list.map((s) => ({
-      id: String(s.id || ''),
-      artist: String(s.artist || ''),
-      title: String(s.title || ''),
-      youtubeUrl: String(s.youtubeUrl || ''),
-      videoId: String(s.videoId || ''),
-      recommender: String(s.recommender || ''),
-      memo: String(s.memo || ''),
-      createdAt: String(s.createdAt || new Date(0).toISOString()),
-      votes: Array.isArray(s.votes) ? s.votes.map(String) : []
-    }));
+    state.songs = list.map((s) => {
+      const videoId = String(s.videoId || '');
+      const youtubeUrl = String(s.youtubeUrl || '');
+      return {
+        id: String(s.id || ''),
+        artist: String(s.artist || ''),
+        title: String(s.title || ''),
+        youtubeUrl: youtubeUrl,
+        videoId: videoId,
+        recommender: String(s.recommender || ''),
+        memo: String(s.memo || ''),
+        createdAt: String(s.createdAt || new Date(0).toISOString()),
+        votes: Array.isArray(s.votes) ? s.votes.map(String) : [],
+        duration: s.duration != null ? String(s.duration) : '',
+        genre: String(s.genre || ''),
+        releaseYear: s.releaseYear != null ? String(s.releaseYear) : '',
+        artworkUrl: String(s.artworkUrl || ''),
+        difficulty: numOrZero(s.difficulty),
+        difficultyLabel: String(s.difficultyLabel || ''),
+        bpm: s.bpm != null ? String(s.bpm) : '',
+        songKey: String(s.songKey || ''),
+        tags: parseTags(s.tags),
+        aiSummary: String(s.aiSummary || ''),
+        youtubeMode: String(s.youtubeMode || (videoId ? 'auto_video' : (youtubeUrl ? 'manual' : 'auto_search')))
+      };
+    });
     const mv = Number(data.maxVotes);
     state.maxVotes = mv > 0 ? mv : CONFIG.MAX_VOTES;
+    if (typeof data.aiEnabled === 'boolean') state.aiEnabled = data.aiEnabled;
   }
 
   /* ── 데모(미리보기) 저장소 ──────────────── */
   function demoSeed() {
+    // 데모용 샘플 — 실제 iTunes 조회값(장르·길이·발매년·앨범아트)과 유튜브 영상, 예시 난이도·특징
     return [
-      { id: 'demo-1', artist: '부활', title: '희야', youtubeUrl: '', videoId: '', recommender: '보컬', memo: '입문용 · 기타 솔로 파트 있음', createdAt: '2026-12-20T10:00:00.000Z', votes: ['보컬', '기타', '베이스'] },
-      { id: 'demo-2', artist: '크라잉넛', title: '밤이 깊었네', youtubeUrl: '', videoId: '', recommender: '드럼', memo: '빠른 펑크 · 드럼 체력 필요', createdAt: '2026-12-20T10:05:00.000Z', votes: ['드럼', '기타'] },
-      { id: 'demo-3', artist: '자우림', title: '매직카펫 라이드', youtubeUrl: '', videoId: '', recommender: '기타', memo: '신나는 곡 · 키보드 있으면 좋아요', createdAt: '2026-12-20T10:10:00.000Z', votes: ['보컬'] },
-      { id: 'demo-4', artist: '산울림', title: '회상', youtubeUrl: '', videoId: '', recommender: '베이스', memo: '', createdAt: '2026-12-20T10:15:00.000Z', votes: [] }
+      {
+        id: 'demo-1', artist: '부활', title: '희야',
+        youtubeUrl: 'https://www.youtube.com/watch?v=Fy3OUzgwORE', videoId: 'Fy3OUzgwORE',
+        recommender: '보컬', memo: '기타 솔로 파트 있음 · 후렴 고음 주의',
+        createdAt: '2026-12-20T10:00:00.000Z', votes: ['보컬', '기타', '베이스'],
+        duration: '4:22', genre: 'K-Pop', releaseYear: '2011',
+        artworkUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/02/36/3b/02363b3b-f47a-d9d4-bdef-2956820a5858/dj.xgruswbv.jpg/300x300bb.jpg',
+        difficulty: 4, difficultyLabel: '중상급', bpm: '70', songKey: 'D major',
+        tags: ['발라드', '고음 보컬', '기타 솔로'],
+        aiSummary: '잔잔한 도입부 뒤 후렴 고음과 마지막 기타 솔로가 포인트예요. 감정선을 끝까지 유지하는 게 관건.',
+        youtubeMode: 'auto_video'
+      },
+      {
+        id: 'demo-2', artist: '크라잉넛', title: '밤이 깊었네',
+        youtubeUrl: 'https://www.youtube.com/watch?v=IIzi_9yoras', videoId: 'IIzi_9yoras',
+        recommender: '드럼', memo: '빠른 펑크 · 드럼 체력 필요',
+        createdAt: '2026-12-20T10:05:00.000Z', votes: ['드럼', '기타'],
+        duration: '4:08', genre: 'Alternative', releaseYear: '2001',
+        artworkUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Features/8a/7f/c7/dj.hzwcwfxo.jpg/300x300bb.jpg',
+        difficulty: 3, difficultyLabel: '중급', bpm: '186', songKey: 'A major',
+        tags: ['펑크록', '빠른 템포', '떼창'],
+        aiSummary: '드럼 8비트 질주와 후렴 떼창이 핵심이에요. 기타는 단순하지만 끝까지 체력이 필요해요.',
+        youtubeMode: 'auto_video'
+      },
+      {
+        id: 'demo-3', artist: '자우림', title: '매직카펫 라이드',
+        youtubeUrl: 'https://www.youtube.com/watch?v=cvpU-7BO0JE', videoId: 'cvpU-7BO0JE',
+        recommender: '기타', memo: '신나는 곡 · 키보드 있으면 좋아요',
+        createdAt: '2026-12-20T10:10:00.000Z', votes: ['보컬'],
+        duration: '3:34', genre: 'K-Pop', releaseYear: '2000',
+        artworkUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/52/f1/2d/52f12d80-8e05-b44d-9d2d-058441c1f9e4/The_Wonder_Land.jpg/300x300bb.jpg',
+        difficulty: 3, difficultyLabel: '중급', bpm: '112', songKey: 'E minor',
+        tags: ['사이키델릭', '신나는', '키보드'],
+        aiSummary: '키보드 리프와 와우 기타가 중심이에요. 후렴 텐션을 밀어붙이는 게 포인트.',
+        youtubeMode: 'auto_video'
+      },
+      {
+        id: 'demo-4', artist: '산울림', title: '회상',
+        youtubeUrl: 'https://www.youtube.com/watch?v=0bG8lTKuRGU', videoId: '0bG8lTKuRGU',
+        recommender: '베이스', memo: '',
+        createdAt: '2026-12-20T10:15:00.000Z', votes: [],
+        duration: '3:19', genre: 'Rock', releaseYear: '1982',
+        artworkUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8e/28/c2/8e28c20d-beaf-ffa1-47a9-f922cd73d096/8809259907724.jpg/300x300bb.jpg',
+        difficulty: 1, difficultyLabel: '입문', bpm: '78', songKey: 'A minor',
+        tags: ['포크록', '느린 템포', '어쿠스틱'],
+        aiSummary: '코드 진행이 단순해 입문용으로 좋아요. 잔잔한 아르페지오와 멜로디에 집중하면 돼요.',
+        youtubeMode: 'auto_video'
+      }
     ];
   }
 
@@ -778,7 +1056,8 @@
     const q = norm(state.query);
     let arr = state.songs.slice();
     if (q) {
-      arr = arr.filter((s) => norm(s.title).includes(q) || norm(s.artist).includes(q) || norm(s.recommender).includes(q));
+      arr = arr.filter((s) => norm(s.title).includes(q) || norm(s.artist).includes(q) || norm(s.recommender).includes(q) ||
+        (s.tags || []).some((t) => norm(t).includes(q)));
     }
     const sorters = {
       votes: (a, b) => (b.votes.length - a.votes.length) || a.createdAt.localeCompare(b.createdAt) || a.title.localeCompare(b.title, 'ko'),
@@ -880,7 +1159,6 @@
     clearFieldError(dom.fArtist, dom.errArtist);
     clearFieldError(dom.fTitle, dom.errTitle);
     clearFieldError(dom.fUrl, dom.errUrl);
-    clearFieldError(dom.fBy, dom.errBy);
     clearFieldError(dom.fMemo, dom.errMemo);
     dom.addFormErr.hidden = true;
     dom.addFormErr.textContent = '';
@@ -910,7 +1188,7 @@
     const p = document.createElement('p');
     if (state.songs.length === 0) {
       h3.textContent = '아직 추천된 곡이 없어요';
-      p.textContent = '첫 곡을 추천해 보세요. 유튜브 링크가 있으면 같이 볼 수 있어요.';
+      p.textContent = '첫 곡을 추천해 보세요. 아티스트와 곡명만 넣으면 유튜브 링크까지 자동으로 붙어요.';
     } else {
       h3.textContent = '검색 결과가 없어요';
       p.textContent = '‘' + state.query.trim() + '’에 맞는 곡이 없어요. 다른 말로 검색해 보세요.';
@@ -945,6 +1223,19 @@
     dom.list.appendChild(frag);
   }
 
+  function renderStars(level) {
+    const wrap = document.createElement('span');
+    wrap.className = 'stars';
+    wrap.setAttribute('aria-hidden', 'true');
+    for (let i = 1; i <= 5; i++) {
+      const s = document.createElement('span');
+      s.className = 'star' + (i <= level ? '' : ' off');
+      s.innerHTML = ICON.star;
+      wrap.appendChild(s);
+    }
+    return wrap;
+  }
+
   function renderSongCard(song) {
     const me = state.nickname;
     const isMine = !!me && norm(song.recommender) === norm(me);
@@ -959,6 +1250,23 @@
     const main = document.createElement('div');
     main.className = 'song-main';
 
+    const head = document.createElement('div');
+    head.className = 'song-head';
+    if (song.artworkUrl) {
+      const art = document.createElement('img');
+      art.className = 'art';
+      art.src = song.artworkUrl;
+      art.alt = '';
+      art.width = 46;
+      art.height = 46;
+      art.loading = 'lazy';
+      art.referrerPolicy = 'no-referrer';
+      art.addEventListener('error', () => art.remove());
+      head.appendChild(art);
+    }
+
+    const titleBlock = document.createElement('div');
+    titleBlock.className = 'title-block';
     const titleRow = document.createElement('div');
     titleRow.className = 'title-row';
     const title = document.createElement('h3');
@@ -971,46 +1279,102 @@
       tag.textContent = '내 추천';
       titleRow.appendChild(tag);
     }
-    main.appendChild(titleRow);
+    titleBlock.appendChild(titleRow);
 
     const artist = document.createElement('p');
     artist.className = 'song-artist';
     artist.textContent = song.artist;
-    main.appendChild(artist);
+    titleBlock.appendChild(artist);
+    head.appendChild(titleBlock);
+    main.appendChild(head);
 
-    if (song.youtubeUrl) {
-      const a = document.createElement('a');
-      a.className = 'yt';
-      a.href = song.youtubeUrl;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.setAttribute('aria-label', song.title + ' 유튜브로 듣기 (새 창)');
-      if (song.videoId) {
-        const img = document.createElement('img');
-        img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(song.videoId) + '/mqdefault.jpg';
-        img.alt = '';
-        img.width = 56;
-        img.height = 32;
-        img.loading = 'lazy';
-        img.referrerPolicy = 'no-referrer';
-        img.addEventListener('error', () => {
-          const ph = document.createElement('span');
-          ph.className = 'yt-ph';
-          ph.innerHTML = ICON.play;
-          img.replaceWith(ph);
-        });
-        a.appendChild(img);
-      } else {
+    // 유튜브 버튼은 항상 달림 — 직접 영상이 있으면 썸네일, 없으면 검색 링크
+    const yt = youtubeLink(song);
+    const ytDirect = !!yt.videoId;
+    const a = document.createElement('a');
+    a.className = 'yt';
+    a.href = yt.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', song.title + (ytDirect ? ' 유튜브로 듣기 (새 창)' : ' 유튜브에서 보기 (새 창)'));
+    if (ytDirect) {
+      const img = document.createElement('img');
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt.videoId) + '/mqdefault.jpg';
+      img.alt = '';
+      img.width = 56;
+      img.height = 32;
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => {
         const ph = document.createElement('span');
         ph.className = 'yt-ph';
         ph.innerHTML = ICON.play;
-        a.appendChild(ph);
+        img.replaceWith(ph);
+      });
+      a.appendChild(img);
+    } else {
+      const ph = document.createElement('span');
+      ph.className = 'yt-ph';
+      ph.innerHTML = ICON.play;
+      a.appendChild(ph);
+    }
+    const ytLabel = document.createElement('span');
+    ytLabel.className = 'yt-label';
+    ytLabel.textContent = ytDirect ? '유튜브에서 듣기' : '유튜브에서 보기';
+    a.appendChild(ytLabel);
+    main.appendChild(a);
+
+    // 난이도 별점 + 특징 태그
+    if (song.difficulty > 0 || (song.tags && song.tags.length)) {
+      const facts = document.createElement('div');
+      facts.className = 'facts';
+      if (song.difficulty > 0) {
+        const diff = document.createElement('span');
+        diff.className = 'difficulty';
+        diff.appendChild(renderStars(song.difficulty));
+        const dl = document.createElement('span');
+        dl.textContent = song.difficultyLabel || DIFFICULTY_LABELS[song.difficulty] || '';
+        diff.appendChild(dl);
+        facts.appendChild(diff);
       }
-      const ytLabel = document.createElement('span');
-      ytLabel.className = 'yt-label';
-      ytLabel.textContent = '유튜브에서 듣기';
-      a.appendChild(ytLabel);
-      main.appendChild(a);
+      (song.tags || []).forEach((t) => {
+        const chip = document.createElement('span');
+        chip.className = 'tag';
+        chip.textContent = t;
+        facts.appendChild(chip);
+      });
+      main.appendChild(facts);
+    }
+
+    // 길이 · 장르 · 발매년 · BPM · 키
+    const infoBits = [];
+    if (song.duration) infoBits.push(song.duration);
+    if (song.genre) infoBits.push(song.genre);
+    if (song.releaseYear) infoBits.push(song.releaseYear + '년');
+    if (song.bpm) infoBits.push('BPM ' + song.bpm);
+    if (song.songKey) infoBits.push(song.songKey);
+    if (infoBits.length) {
+      const info = document.createElement('div');
+      info.className = 'song-info';
+      infoBits.forEach((bit, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'sep';
+          sep.textContent = '·';
+          info.appendChild(sep);
+        }
+        const span = document.createElement('span');
+        span.textContent = bit;
+        info.appendChild(span);
+      });
+      main.appendChild(info);
+    }
+
+    if (song.aiSummary) {
+      const sum = document.createElement('p');
+      sum.className = 'summary';
+      sum.textContent = song.aiSummary;
+      main.appendChild(sum);
     }
 
     if (song.memo) {
@@ -1039,6 +1403,18 @@
     const time = document.createElement('span');
     time.textContent = timeAgo(song.createdAt);
     meta.appendChild(time);
+
+    // 서버에 Gemini 키가 붙어 있는데 아직 분석 안 된 곡 → 버튼 하나로 다시 분석
+    if (state.mode === 'live' && state.aiEnabled && !song.aiSummary) {
+      const ai = document.createElement('button');
+      ai.type = 'button';
+      ai.className = 'link-btn ai';
+      ai.disabled = state.reanalyzing === song.id;
+      ai.textContent = state.reanalyzing === song.id ? '분석 중…' : 'AI 분석';
+      ai.setAttribute('aria-label', song.title + ' AI 자동 분석');
+      ai.addEventListener('click', () => onReanalyzeSong(song.id));
+      meta.appendChild(ai);
+    }
 
     if (count > 0) {
       const expanded = state.expandedVoters.has(song.id);
@@ -1249,7 +1625,7 @@
   function openAddSheet() {
     lastFocused = document.activeElement;
     clearAddErrors();
-    dom.fBy.value = state.nickname || '';
+    dom.recByLine.textContent = '추천인은 내 닉네임(' + state.nickname + ')으로 자동 저장돼요.';
     openSheet('addSheet');
     try { dom.fArtist.focus({ preventScroll: true }); } catch (err) { dom.fArtist.focus(); }
   }
@@ -1259,7 +1635,106 @@
     dom.fTitle.value = '';
     dom.fUrl.value = '';
     dom.fMemo.value = '';
+    state.addRating = 0;
+    renderRatingPicker();
+    dom.moreBox.open = false;
+    hidePreview();
     clearAddErrors();
+  }
+
+  /* ── 자동 정보 미리보기 · 별점 선택 ───────── */
+  let previewTimer = null;
+  let previewSeq = 0;
+  let previewInfo = null; // { key, info }
+
+  function addTermKey() {
+    return norm(dom.fArtist.value.replace(/\s+/g, ' ')) + '|' + norm(dom.fTitle.value.replace(/\s+/g, ' '));
+  }
+
+  function setPreviewArt(url) {
+    dom.previewArt.textContent = '';
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => { dom.previewArt.textContent = '♪'; });
+      dom.previewArt.appendChild(img);
+    } else {
+      dom.previewArt.textContent = '♪';
+    }
+  }
+
+  function hidePreview() {
+    clearTimeout(previewTimer);
+    previewSeq++;
+    dom.autoPreview.hidden = true;
+    previewInfo = null;
+  }
+
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    const artist = dom.fArtist.value.replace(/\s+/g, ' ').trim();
+    const title = dom.fTitle.value.replace(/\s+/g, ' ').trim();
+    if (!artist || !title) { hidePreview(); return; }
+    previewTimer = setTimeout(() => runPreview(artist, title), 450);
+  }
+
+  async function runPreview(artist, title) {
+    const seq = ++previewSeq;
+    const key = norm(artist) + '|' + norm(title);
+    dom.autoPreview.hidden = false;
+    dom.autoPreview.classList.remove('is-empty');
+    dom.previewTitle.textContent = '곡 정보를 찾는 중…';
+    dom.previewSub.textContent = '유튜브 링크와 곡 정보를 자동으로 붙일 준비를 하고 있어요.';
+    setPreviewArt('');
+    const info = await lookupItunes(artist, title);
+    if (seq !== previewSeq || addTermKey() !== key) return;
+    previewInfo = { key: key, info: info || null };
+    if (info) {
+      dom.autoPreview.classList.remove('is-empty');
+      dom.previewTitle.textContent = artist + ' - ' + title;
+      const bits = [];
+      if (info.genre) bits.push(info.genre);
+      if (info.duration) bits.push(info.duration);
+      if (info.releaseYear) bits.push(info.releaseYear + '년');
+      dom.previewSub.textContent = bits.join(' · ') || 'iTunes에서 찾았어요';
+      setPreviewArt(info.artworkUrl);
+    } else {
+      dom.autoPreview.classList.add('is-empty');
+      dom.previewTitle.textContent = 'iTunes에서 곡 정보를 찾지 못했어요';
+      dom.previewSub.textContent = '등록하면 유튜브 검색 링크는 자동으로 붙어요.';
+      setPreviewArt('');
+    }
+  }
+
+  function buildRatingPicker() {
+    dom.ratingPicker.textContent = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.star = String(i);
+      b.setAttribute('aria-label', i + ' ' + DIFFICULTY_LABELS[i]);
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = ICON.star;
+      b.addEventListener('click', () => {
+        state.addRating = state.addRating === i ? 0 : i;
+        renderRatingPicker();
+      });
+      dom.ratingPicker.appendChild(b);
+    }
+    renderRatingPicker();
+  }
+
+  function renderRatingPicker() {
+    dom.ratingPicker.querySelectorAll('button[data-star]').forEach((b) => {
+      const on = Number(b.dataset.star) <= state.addRating;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    dom.ratingText.textContent = state.addRating ? state.addRating + '점 · ' + DIFFICULTY_LABELS[state.addRating] : '선택 안 함';
+    dom.ratingText.classList.toggle('is-none', !state.addRating);
   }
 
   function setAddSubmitting(on) {
@@ -1282,7 +1757,7 @@
 
     const artist = dom.fArtist.value.replace(/\s+/g, ' ').trim();
     const title = dom.fTitle.value.replace(/\s+/g, ' ').trim();
-    const recommender = dom.fBy.value.replace(/\s+/g, ' ').trim();
+    const recommender = state.nickname || '';
     const memo = dom.fMemo.value.replace(/\r\n/g, '\n').trim();
     const urlRaw = dom.fUrl.value.trim();
 
@@ -1292,8 +1767,6 @@
     else if (artist.length > 40) { setFieldError(dom.fArtist, dom.errArtist, '아티스트는 40자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fArtist; }
     if (!title) { setFieldError(dom.fTitle, dom.errTitle, '곡명을 입력해 주세요.'); bad = true; firstBad = firstBad || dom.fTitle; }
     else if (title.length > 60) { setFieldError(dom.fTitle, dom.errTitle, '곡명은 60자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fTitle; }
-    if (!recommender) { setFieldError(dom.fBy, dom.errBy, '추천인 이름을 입력해 주세요.'); bad = true; firstBad = firstBad || dom.fBy; }
-    else if (recommender.length > MAX_NICK) { setFieldError(dom.fBy, dom.errBy, '추천인은 ' + MAX_NICK + '자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fBy; }
 
     let yt = { url: '', videoId: '' };
     if (urlRaw) {
@@ -1303,6 +1776,7 @@
     }
     if (memo.length > 100) { setFieldError(dom.fMemo, dom.errMemo, '메모는 100자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fMemo; }
     if (bad) { if (firstBad) firstBad.focus(); return; }
+    if (!recommender) { showFormError('닉네임을 먼저 정해 주세요.'); return; }
 
     const dupKey = norm(artist) + '|' + norm(title);
     const dup = state.songs.find((s) => norm(s.artist) + '|' + norm(s.title) === dupKey);
@@ -1318,7 +1792,8 @@
       youtubeUrl: yt.url,
       videoId: yt.videoId,
       recommender: recommender,
-      memo: memo
+      memo: memo,
+      difficulty: state.addRating || ''
     });
   }
 
@@ -1329,16 +1804,31 @@
       let addedId = null;
       if (state.mode === 'demo') {
         addedId = 'demo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const key = norm(payload.artist) + '|' + norm(payload.title);
+        const info = (previewInfo && previewInfo.key === key) ? previewInfo.info : await lookupItunes(payload.artist, payload.title);
+        const hasManualUrl = !!payload.youtubeUrl;
+        const rating = payload.difficulty ? Number(payload.difficulty) : 0;
         state.songs.unshift({
           id: addedId,
           artist: payload.artist,
           title: payload.title,
-          youtubeUrl: payload.youtubeUrl,
-          videoId: payload.videoId,
+          youtubeUrl: hasManualUrl ? payload.youtubeUrl : youtubeSearchUrl(payload.artist, payload.title),
+          videoId: hasManualUrl ? payload.videoId : '',
           recommender: payload.recommender,
           memo: payload.memo,
           createdAt: new Date().toISOString(),
-          votes: []
+          votes: [],
+          duration: info && info.duration ? info.duration : '',
+          genre: info && info.genre ? info.genre : '',
+          releaseYear: info && info.releaseYear ? info.releaseYear : '',
+          artworkUrl: info && info.artworkUrl ? info.artworkUrl : '',
+          difficulty: rating,
+          difficultyLabel: rating ? DIFFICULTY_LABELS[rating] : '',
+          bpm: '',
+          songKey: '',
+          tags: [],
+          aiSummary: '',
+          youtubeMode: hasManualUrl ? 'manual' : 'auto_search'
         });
         saveDemo();
       } else {
@@ -1348,8 +1838,9 @@
           title: payload.title,
           youtubeUrl: payload.youtubeUrl,
           recommender: payload.recommender,
-          memo: payload.memo
-        });
+          memo: payload.memo,
+          difficulty: payload.difficulty || ''
+        }, CONFIG.ADD_TIMEOUT_MS);
         applyServerData(data);
         addedId = data.addedId || null;
         if (!addedId) {
@@ -1378,6 +1869,24 @@
       state.addPending = false;
       setAddSubmitting(false);
       showFormError(err && err.message ? err.message : '곡을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  /* ── AI 재분석 (live 모드 · Gemini 키 연결 후) ── */
+  async function onReanalyzeSong(songId) {
+    if (state.reanalyzing) return;
+    state.reanalyzing = songId;
+    renderList();
+    try {
+      const data = await apiPost({ action: 'reanalyze_song', id: songId }, CONFIG.ADD_TIMEOUT_MS);
+      applyServerData(data);
+      state.reanalyzing = null;
+      render();
+      toast('AI가 곡 정보를 채웠어요');
+    } catch (err) {
+      state.reanalyzing = null;
+      renderList();
+      toast(err && err.message ? err.message : 'AI 분석에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
     }
   }
 
@@ -1471,12 +1980,16 @@
 
     dom.addBtn.addEventListener('click', onAddClick);
     dom.addForm.addEventListener('submit', onAddSubmit);
-    [[dom.fArtist, dom.errArtist], [dom.fTitle, dom.errTitle], [dom.fUrl, dom.errUrl], [dom.fBy, dom.errBy], [dom.fMemo, dom.errMemo]].forEach(([input, errEl]) => {
+    [[dom.fArtist, dom.errArtist], [dom.fTitle, dom.errTitle], [dom.fUrl, dom.errUrl], [dom.fMemo, dom.errMemo]].forEach(([input, errEl]) => {
       input.addEventListener('input', () => {
         clearFieldError(input, errEl);
         dom.addFormErr.hidden = true;
       });
     });
+    dom.fArtist.addEventListener('input', schedulePreview);
+    dom.fTitle.addEventListener('input', schedulePreview);
+    dom.moreChev.innerHTML = ICON.chevron;
+    buildRatingPicker();
     dom.addCancel.addEventListener('click', () => { closeSheet('addSheet'); resetAddForm(); });
 
     dom.refreshBtn.addEventListener('click', async () => {
@@ -1529,6 +2042,9 @@
   /* ── 시작 ──────────────────────────────── */
   function init() {
     loadNickname();
+    dom.autoHint.textContent = state.mode === 'demo'
+      ? '등록하면 유튜브 링크·장르·길이·앨범아트가 iTunes에서 자동으로 붙어요. 난이도·특징 자동 분석은 Google 시트(AI)를 연결하면 채워져요.'
+      : '등록하면 유튜브 링크·장르·길이·앨범아트가 자동으로 붙어요. 난이도·특징은 Gemini 키를 연결하면 자동으로 분석돼요.';
     bindEvents();
     render();
     load();
