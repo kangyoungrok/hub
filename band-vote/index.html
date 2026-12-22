@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1d1916" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="밴드 다음 곡을 함께 추천하고 투표하는 페이지" />
+<title>밴드 추천곡 투표</title>
+<style>
+  :root {
+    --bg: #f5f1ea;
+    --bg-elev: #fffdf9;
+    --ink: #1c1917;
+    --ink-soft: #57534e;
+    --muted: #857d70;
+    --line: #e6dfd3;
+    --line-strong: #d5ccbc;
+    --accent: #c2410c;
+    --accent-dark: #9a3412;
+    --accent-soft: #ffedd5;
+    --accent-line: #efbfa1;
+    --shadow: 0 1px 2px rgba(28, 25, 23, .05), 0 10px 26px rgba(28, 25, 23, .07);
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html.sheet-open body { overflow: hidden; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  input, textarea { font: inherit; color: inherit; }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+  :focus-visible { outline: 3px solid rgba(194, 65, 12, .45); outline-offset: 2px; }
+
+  .page { max-width: 600px; margin: 0 auto; padding-bottom: 28px; }
+
+  /* ── 헤더 ─────────────────────────────── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 18px 52px;
+    border-radius: 0 0 30px 30px;
+    color: #f6efe3;
+    background:
+      radial-gradient(130% 110% at 100% -10%, #4b3223 0%, #251f1a 48%, #181513 100%);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 72px;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0) 0 10px, rgba(255, 255, 255, .05) 10px 11px);
+    pointer-events: none;
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-mark {
+    width: 30px; height: 30px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px; background: var(--accent); color: #fff;
+  }
+  .brand-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase;
+    color: #f1dccb; white-space: nowrap;
+  }
+  .demo-badge {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+    color: #ffd9c7; border: 1px dashed rgba(246, 239, 227, .45);
+    background: rgba(246, 239, 227, .1);
+  }
+  .nick-chip {
+    flex: none; max-width: 168px; height: 44px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 14px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700;
+    color: #f6efe3; border: 1px solid rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .1);
+  }
+  .nick-chip #nickLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nick-chip svg { flex: none; opacity: .85; }
+  .nick-chip.is-empty { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hero h1 {
+    margin: 20px 0 8px; font-size: 27px; line-height: 1.24; font-weight: 800; letter-spacing: -.025em;
+  }
+  .hero-sub { margin: 0; max-width: 34ch; font-size: 13.5px; color: #d3c8b8; }
+
+  /* ── 요약 통계 ────────────────────────── */
+  .stats {
+    position: relative; z-index: 1;
+    margin: -32px 16px 0;
+    display: grid; grid-template-columns: 1fr 1fr 1.05fr;
+    background: var(--bg-elev);
+    border: 1px solid rgba(28, 25, 23, .06);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .stat { padding: 13px 8px 12px; text-align: center; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat-val {
+    display: block; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+  .stat-label { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+  .stat.warn .stat-val { color: var(--accent); }
+
+  main { padding: 14px 16px 0; }
+
+  .callout {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; padding: 11px 12px 11px 14px;
+    background: #fff4ec; border: 1px solid #f3c7b2; border-radius: 16px;
+  }
+  .callout p { margin: 0; flex: 1; font-size: 13.5px; font-weight: 600; color: #7c3216; }
+  .mini-cta {
+    flex: none; min-height: 44px; padding: 0 16px; border-radius: 12px;
+    background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 800;
+  }
+
+  /* ── 도구 모음 ────────────────────────── */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+  .btn-primary {
+    flex: 1; min-height: 52px; border-radius: 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(194, 65, 12, .24);
+    transition: transform .08s ease, background .15s ease;
+  }
+  .btn-primary:active { transform: scale(.985); background: var(--accent-dark); }
+  .btn-icon {
+    flex: none; width: 52px; min-height: 52px; border-radius: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--bg-elev); border: 1.5px solid var(--line-strong); color: var(--ink);
+  }
+  .btn-icon:active { background: #f0e9dd; }
+  .btn-icon[disabled] { opacity: .6; }
+  .spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .segmented {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+    padding: 3px; border-radius: 14px; background: #e9e1d4;
+  }
+  .segmented button {
+    min-height: 44px; border-radius: 11px;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--bg-elev); color: var(--ink); font-weight: 800;
+    box-shadow: 0 1px 3px rgba(28, 25, 23, .15);
+  }
+  .search { position: relative; display: block; }
+  .search > svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+  }
+  .search input {
+    width: 100%; height: 48px; padding: 0 44px 0 39px;
+    border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--bg-elev); font-size: 16px; outline: none; appearance: none; -webkit-appearance: none;
+  }
+  .search input::placeholder { color: #a49b8d; font-size: 14px; }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .14); }
+  .search-clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center; color: var(--muted);
+  }
+  .search-clear.show { display: inline-flex; }
+
+  .notice {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px; padding: 9px 10px 9px 12px;
+    font-size: 12.5px; line-height: 1.5; font-weight: 600;
+    color: #75540f; background: #fdf3d8; border: 1px solid #f0d9a0; border-radius: 12px;
+  }
+  .notice > span { flex: 1; min-width: 0; }
+  .notice.error { color: #8c2c1a; background: #fdeae4; border-color: #f2b9a7; }
+  .notice-btn {
+    flex: none; min-height: 40px; padding: 0 12px; border-radius: 10px;
+    background: rgba(140, 44, 26, .1); color: inherit; font-size: 12.5px; font-weight: 800;
+  }
+
+  /* ── 곡 카드 ──────────────────────────── */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .song {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px;
+    padding: 14px 12px 12px 14px;
+    background: var(--bg-elev); border: 1.5px solid var(--line); border-radius: var(--radius);
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .song.voted { border-color: var(--accent-line); background: linear-gradient(180deg, #fffbf8, #fffdf9); box-shadow: 0 4px 14px rgba(194, 65, 12, .08); }
+  .song.flash { animation: flash 1.8s ease; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 4px rgba(194, 65, 12, .4); } 100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); } }
+  .song-main { min-width: 0; }
+  .title-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px 6px; }
+  .song-title { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+  .song-artist { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .tag-mine {
+    flex: none; display: inline-flex; align-items: center; margin-top: 2px;
+    padding: 2px 6px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+    color: var(--accent-dark); background: var(--accent-soft);
+  }
+  .yt {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+    margin-top: 10px; padding: 4px 10px 4px 4px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 700;
+  }
+  .yt:active { background: #faf6ef; }
+  .yt img, .yt-ph { width: 56px; height: 32px; border-radius: 7px; flex: none; }
+  .yt img { object-fit: cover; background: #ebe5da; display: block; }
+  .yt-ph { display: inline-flex; align-items: center; justify-content: center; background: #1c1917; color: #fff; }
+  .yt span.yt-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .memo {
+    margin: 10px 0 0; padding: 7px 10px; border-radius: 10px;
+    background: #f6f0e5; color: var(--ink-soft); font-size: 13px;
+    overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .meta .by { color: var(--ink-soft); }
+  .meta .by b { color: var(--ink); font-weight: 700; }
+  .meta .dot { color: var(--line-strong); }
+  .link-btn, .voters-toggle {
+    min-height: 44px; padding: 0 9px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .link-btn.del { color: #a4442b; }
+  .link-btn:active { background: var(--accent-soft); }
+  .voters-toggle { color: var(--ink-soft); background: #f1ebe0; }
+  .voters-toggle:active { background: #e9e1d3; }
+  .voters-toggle .chev { display: inline-flex; transition: transform .15s ease; }
+  .voters-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .voters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .chip { padding: 4px 9px; border-radius: 999px; background: #f1ebe0; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+  .chip.me { background: var(--accent-soft); color: var(--accent-dark); }
+
+  .del-confirm {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 8px; padding: 8px 10px 8px 12px;
+    border-radius: 12px; background: #fdeee8; border: 1px solid #f3c2b1;
+    font-size: 12.5px; font-weight: 600; color: #8c2c1a;
+  }
+  .del-confirm .grow { flex: 1; min-width: 110px; }
+  .mini-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px;
+    background: #f3e4dc; color: #7c3216; font-size: 12.5px; font-weight: 800;
+  }
+  .mini-btn.danger { background: #b93a12; color: #fff; }
+
+  .vote-btn {
+    align-self: start; flex: none; width: 64px; min-height: 72px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1.5px solid var(--line-strong); border-radius: 16px; background: #fff;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .vote-btn:active { transform: scale(.96); }
+  .vote-btn .count { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .vote-btn .vlabel { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
+  .vote-btn.voted { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 14px rgba(194, 65, 12, .28); }
+  .vote-btn.voted .vlabel { color: #ffe3d0; }
+  .vote-btn[disabled] { opacity: .65; }
+
+  .skel {
+    height: 108px; border-radius: var(--radius);
+    background: linear-gradient(100deg, #ece5d8 30%, #f6f1e7 45%, #ece5d8 60%);
+    background-size: 200% 100%; animation: shimmer 1.3s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .empty { padding: 30px 20px 36px; text-align: center; color: var(--ink-soft); }
+  .empty-pick {
+    width: 54px; height: 54px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px; background: var(--accent-soft); color: var(--accent-dark);
+  }
+  .empty-pick svg { width: 26px; height: 26px; }
+  .empty h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--ink); }
+  .empty p { margin: 0; font-size: 13.5px; }
+  .empty-cta {
+    margin-top: 14px; min-height: 46px; padding: 0 20px; border-radius: 13px;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 800;
+  }
+
+  .foot { padding: 22px 24px 8px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* ── 바텀 시트 ────────────────────────── */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(24, 20, 16, .5);
+    opacity: 0; transition: opacity .25s ease;
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .backdrop.show { opacity: 1; }
+  .sheet {
+    position: fixed; z-index: 40; left: 50%; bottom: 0;
+    width: min(100%, 600px); max-height: 92dvh;
+    display: flex; flex-direction: column;
+    background: var(--bg-elev); border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .25);
+    transform: translate(-50%, 105%); visibility: hidden;
+    transition: transform .3s cubic-bezier(.22, .9, .32, 1), visibility 0s .3s;
+  }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform .3s cubic-bezier(.22, .9, .32, 1); }
+  .sheet-grip { flex: none; width: 40px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--line-strong); }
+  .sheet-body { padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .sheet h2 { margin: 6px 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .sheet .desc { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .field .req { color: var(--accent); }
+  .field .opt { margin-left: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .field input, .field textarea {
+    width: 100%; padding: 11px 13px; border: 1.5px solid var(--line-strong); border-radius: 12px;
+    background: #fff; font-size: 16px; outline: none; appearance: none; -webkit-appearance: none;
+  }
+  .field textarea { min-height: 74px; resize: vertical; line-height: 1.45; }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .14); }
+  .field input.invalid, .field textarea.invalid { border-color: #c62828; background: #fff8f6; }
+  .hint { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+  .field-err, .form-err { margin: 5px 0 0; font-size: 12px; font-weight: 700; color: #b3261e; }
+  .form-err { margin-top: 2px; padding: 9px 11px; border-radius: 10px; background: #fdeee8; border: 1px solid #f3c2b1; }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-ghost {
+    flex: none; min-width: 86px; min-height: 50px; padding: 0 16px; border-radius: 14px;
+    background: #efe8dc; color: var(--ink-soft); font-size: 15px; font-weight: 700;
+  }
+  .btn-submit {
+    flex: 1; min-height: 50px; border-radius: 14px; padding: 0 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 800;
+  }
+  .btn-submit:active { background: var(--accent-dark); }
+  .btn-submit[disabled] { opacity: .65; }
+  .btn-spinner {
+    width: 16px; height: 16px; border-radius: 50%; display: inline-block;
+    border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .7s linear infinite;
+  }
+
+  /* ── 토스트 ───────────────────────────── */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 60;
+    max-width: min(92vw, 460px); padding: 12px 16px; border-radius: 14px;
+    background: #211c18; color: #faf4ea; font-size: 13.5px; font-weight: 600; line-height: 1.4; text-align: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+    opacity: 0; pointer-events: none; transform: translate(-50%, 14px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #8f1d12; }
+  .toast.warn { background: #7c4a03; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2.1c4.7 0 8.8 4.5 8.8 9.4 0 4.1-5.4 8.5-8.8 10.6-3.4-2.1-8.8-6.5-8.8-10.6 0-4.9 4.1-9.4 8.8-9.4Z"/></svg>
+        </span>
+        <span class="brand-name">Band Picks</span>
+        <span id="demoBadge" class="demo-badge" hidden>데모 모드</span>
+      </div>
+      <button id="nickBtn" class="nick-chip is-empty" type="button" aria-label="닉네임 정하기">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+        <span id="nickLabel">닉네임</span>
+      </button>
+    </div>
+    <h1>다음 곡,<br />같이 골라요</h1>
+    <p class="hero-sub">치고 싶은 곡을 올리고, 마음에 드는 곡에 투표하세요. 한 사람에 최대 3표.</p>
+  </header>
+
+  <section class="stats" aria-label="현황 요약">
+    <div class="stat">
+      <span class="stat-val" id="statSongs">–</span>
+      <span class="stat-label">추천곡</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="statPeople">–</span>
+      <span class="stat-label">참여 멤버</span>
+    </div>
+    <div class="stat" id="statMineWrap">
+      <span class="stat-val" id="statMine">–</span>
+      <span class="stat-label" id="statMineLabel">남은 표</span>
+    </div>
+  </section>
+
+  <main>
+    <div id="nickPrompt" class="callout" hidden>
+      <p>닉네임을 정하면 추천하고 투표할 수 있어요.</p>
+      <button id="nickPromptBtn" class="mini-cta" type="button">정하기</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="addBtn" class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>곡 추천하기</span>
+      </button>
+      <button id="refreshBtn" class="btn-icon" type="button" aria-label="새로고침" title="새로고침">
+        <svg id="refreshIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="정렬 방식">
+        <button type="button" data-sort="votes" aria-pressed="true">득표순</button>
+        <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+        <button type="button" data-sort="title" aria-pressed="false">곡명순</button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+        <input id="searchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="곡 · 아티스트 · 추천인 검색" autocomplete="off" aria-label="곡 검색" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </label>
+    </div>
+
+    <div id="notice" class="notice" hidden></div>
+    <div id="list" class="list" aria-live="polite"></div>
+    <div id="empty" class="empty" hidden></div>
+  </main>
+
+  <footer class="foot">
+    밴드 추천곡 투표 · 같은 곡 중복 투표는 안 돼요 · 표는 다른 곡으로 옮길 수 있어요<br />
+    새로고침을 누르면 다른 멤버의 추천·투표가 보여요
+  </footer>
+</div>
+
+<div id="backdrop" class="backdrop" hidden></div>
+
+<!-- 닉네임 시트 -->
+<section id="nickSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="nickTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-body">
+    <h2 id="nickTitle">닉네임</h2>
+    <p class="desc">누가 추천했고 누가 투표했는지 보여 주는 이름이에요. 실명이 아니어도 괜찮아요. 이 기기에만 저장돼요.</p>
+    <form id="nickForm" novalidate>
+      <div class="field">
+        <label for="nickInput">닉네임 <span class="req">*</span></label>
+        <input id="nickInput" type="text" maxlength="12" placeholder="예: 기타1, 드럼" autocomplete="nickname" enterkeyhint="done" />
+        <p class="field-err" id="nickErr" hidden></p>
+        <p class="hint" id="nickHint">최대 12자 · 한글·영문·숫자 아무거나</p>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="nickCancel">취소</button>
+        <button type="submit" class="btn-submit" id="nickSave">저장</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- 곡 추천 시트 -->
+<section id="addSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-body">
+    <h2 id="addTitle">곡 추천하기</h2>
+    <p class="desc">아티스트와 곡명은 꼭 필요해요. 유튜브 링크와 메모는 비워도 돼요.</p>
+    <form id="addForm" novalidate>
+      <div class="field">
+        <label for="fArtist">아티스트 <span class="req">*</span></label>
+        <input id="fArtist" type="text" maxlength="40" placeholder="예: 부활" autocomplete="off" />
+        <p class="field-err" id="errArtist" hidden></p>
+      </div>
+      <div class="field">
+        <label for="fTitle">곡명 <span class="req">*</span></label>
+        <input id="fTitle" type="text" maxlength="60" placeholder="예: 희야" autocomplete="off" />
+        <p class="field-err" id="errTitle" hidden></p>
+      </div>
+      <div class="field">
+        <label for="fUrl">유튜브 링크 <span class="opt">선택</span></label>
+        <input id="fUrl" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <p class="field-err" id="errUrl" hidden></p>
+        <p class="hint">youtu.be / youtube.com 주소 모두 돼요</p>
+      </div>
+      <div class="field">
+        <label for="fBy">추천인 <span class="req">*</span></label>
+        <input id="fBy" type="text" maxlength="12" placeholder="닉네임" autocomplete="off" />
+        <p class="field-err" id="errBy" hidden></p>
+      </div>
+      <div class="field">
+        <label for="fMemo">메모 <span class="opt">선택</span></label>
+        <textarea id="fMemo" maxlength="100" rows="2" placeholder="난이도 / 파트 / 참고 (예: 기타 솔로 있음 · 중급)"></textarea>
+        <p class="field-err" id="errMemo" hidden></p>
+      </div>
+      <p class="form-err" id="addFormErr" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="addCancel">취소</button>
+        <button type="submit" class="btn-submit" id="addSubmit">추천 올리기</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="padding:20px;text-align:center;font-size:14px;">이 페이지는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</div>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ──────────────────────────────────────────────────────────
+     설정 (SETUP.md 참고)
+     · API_URL : Google Apps Script 웹 앱 주소(…/exec)를 여기에 붙여넣으면
+                 구글 시트와 연결됩니다.
+     · 비워 두면 자동으로 데모(미리보기) 모드로 동작하며,
+       이 브라우저의 localStorage에만 저장됩니다.
+     ────────────────────────────────────────────────────────── */
+  const CONFIG = {
+    API_URL: '',
+    MAX_VOTES: 3,
+    REQUEST_TIMEOUT_MS: 15000
+  };
+
+  const LS_NICK = 'bandVote.nickname.v1';
+  const LS_DEMO = 'bandVote.demo.v1';
+  const MAX_NICK = 12;
+
+  const ICON = {
+    pick: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.1c4.7 0 8.8 4.5 8.8 9.4 0 4.1-5.4 8.5-8.8 10.6-3.4-2.1-8.8-6.5-8.8-10.6 0-4.9 4.1-9.4 8.8-9.4Z"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    demoBadge: $('demoBadge'), nickBtn: $('nickBtn'), nickLabel: $('nickLabel'),
+    statSongs: $('statSongs'), statPeople: $('statPeople'), statMine: $('statMine'),
+    statMineWrap: $('statMineWrap'), statMineLabel: $('statMineLabel'),
+    nickPrompt: $('nickPrompt'), nickPromptBtn: $('nickPromptBtn'),
+    addBtn: $('addBtn'), refreshBtn: $('refreshBtn'), refreshIcon: $('refreshIcon'),
+    segmented: document.querySelector('.segmented'),
+    searchInput: $('searchInput'), searchClear: $('searchClear'),
+    notice: $('notice'), list: $('list'), empty: $('empty'),
+    backdrop: $('backdrop'), toast: $('toast'),
+    nickSheet: $('nickSheet'), nickForm: $('nickForm'), nickInput: $('nickInput'),
+    nickErr: $('nickErr'), nickHint: $('nickHint'), nickCancel: $('nickCancel'), nickSave: $('nickSave'),
+    addSheet: $('addSheet'), addForm: $('addForm'),
+    fArtist: $('fArtist'), fTitle: $('fTitle'), fUrl: $('fUrl'), fBy: $('fBy'), fMemo: $('fMemo'),
+    errArtist: $('errArtist'), errTitle: $('errTitle'), errUrl: $('errUrl'), errBy: $('errBy'), errMemo: $('errMemo'),
+    addFormErr: $('addFormErr'), addCancel: $('addCancel'), addSubmit: $('addSubmit')
+  };
+
+  const state = {
+    mode: CONFIG.API_URL ? 'live' : 'demo',
+    songs: [],
+    maxVotes: CONFIG.MAX_VOTES,
+    nickname: '',
+    sort: 'votes',
+    query: '',
+    expandedVoters: new Set(),
+    confirmingDelete: null,
+    pendingVotes: new Set(),
+    loading: true,
+    loadError: null,
+    loadedAt: 0,
+    addPending: false,
+    refreshing: false,
+    highlightId: null
+  };
+
+  let pendingAfterNick = null; // { type: 'vote', songId } | { type: 'add' }
+  let lastFocused = null;
+
+  /* ── 공통 유틸 ─────────────────────────── */
+  function norm(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+
+  function cloneSongs(list) {
+    return list.map((s) => Object.assign({}, s, { votes: s.votes.slice() }));
+  }
+
+  function timeAgo(iso) {
+    const t = Date.parse(iso);
+    if (!t) return '';
+    const diff = Date.now() - t;
+    if (diff < 60000) return '방금';
+    const min = Math.floor(diff / 60000);
+    if (min < 60) return min + '분 전';
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + '시간 전';
+    const day = Math.floor(hr / 24);
+    if (day < 7) return day + '일 전';
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '.' + d.getDate();
+  }
+
+  function parseYoutube(rawInput) {
+    const raw = String(rawInput == null ? '' : rawInput).trim();
+    if (!raw) return { url: '', videoId: '' };
+    if (raw.length > 300) return { error: '링크가 너무 길어요.' };
+    const candidate = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+    let u;
+    try { u = new URL(candidate); } catch (err) { return { error: '유튜브 링크 형식을 확인해 주세요. (예: https://youtu.be/영상ID)' }; }
+    const host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+    let id = '';
+    if (host === 'youtu.be') {
+      id = u.pathname.split('/').filter(Boolean)[0] || '';
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        id = u.searchParams.get('v') || '';
+      } else {
+        const parts = u.pathname.split('/').filter(Boolean);
+        if (parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live' || parts[0] === 'v') id = parts[1] || '';
+      }
+    } else {
+      return { error: '유튜브 링크만 넣을 수 있어요. (youtube.com, youtu.be)' };
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return { error: '주소에서 영상 ID를 찾지 못했어요. 곡 영상 주소를 다시 복사해 주세요.' };
+    return { url: 'https://www.youtube.com/watch?v=' + id, videoId: id };
+  }
+
+  class ApiError extends Error {
+    constructor(code, message) {
+      super(message || '요청을 처리하지 못했어요.');
+      this.code = code || 'ERROR';
+    }
+  }
+
+  async function fetchWithTimeout(url, options) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+    try {
+      return await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function parseApiResponse(res) {
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch (err) {
+      throw new ApiError('BAD_RESPONSE', '서버 응답을 읽지 못했어요. 배포 주소가 …/exec 인지, 액세스 권한이 "모든 사용자"인지 확인해 주세요.');
+    }
+    if (!json || json.ok !== true) {
+      const e = json && json.error;
+      throw new ApiError(e && e.code ? e.code : 'SERVER', e && e.message ? e.message : '요청을 처리하지 못했어요.');
+    }
+    return json.data || {};
+  }
+
+  async function apiGet() {
+    const url = CONFIG.API_URL + (CONFIG.API_URL.indexOf('?') === -1 ? '?' : '&') + '_=' + Date.now();
+    let res;
+    try { res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }); }
+    catch (err) { throw new ApiError('NETWORK', '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+    return parseApiResponse(res);
+  }
+
+  async function apiPost(payload) {
+    let res;
+    try {
+      res = await fetchWithTimeout(CONFIG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+    } catch (err) { throw new ApiError('NETWORK', '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+    return parseApiResponse(res);
+  }
+
+  function applyServerData(data) {
+    const list = Array.isArray(data.songs) ? data.songs : [];
+    state.songs = list.map((s) => ({
+      id: String(s.id || ''),
+      artist: String(s.artist || ''),
+      title: String(s.title || ''),
+      youtubeUrl: String(s.youtubeUrl || ''),
+      videoId: String(s.videoId || ''),
+      recommender: String(s.recommender || ''),
+      memo: String(s.memo || ''),
+      createdAt: String(s.createdAt || new Date(0).toISOString()),
+      votes: Array.isArray(s.votes) ? s.votes.map(String) : []
+    }));
+    const mv = Number(data.maxVotes);
+    state.maxVotes = mv > 0 ? mv : CONFIG.MAX_VOTES;
+  }
+
+  /* ── 데모(미리보기) 저장소 ──────────────── */
+  function demoSeed() {
+    return [
+      { id: 'demo-1', artist: '부활', title: '희야', youtubeUrl: '', videoId: '', recommender: '보컬', memo: '입문용 · 기타 솔로 파트 있음', createdAt: '2026-12-20T10:00:00.000Z', votes: ['보컬', '기타', '베이스'] },
+      { id: 'demo-2', artist: '크라잉넛', title: '밤이 깊었네', youtubeUrl: '', videoId: '', recommender: '드럼', memo: '빠른 펑크 · 드럼 체력 필요', createdAt: '2026-12-20T10:05:00.000Z', votes: ['드럼', '기타'] },
+      { id: 'demo-3', artist: '자우림', title: '매직카펫 라이드', youtubeUrl: '', videoId: '', recommender: '기타', memo: '신나는 곡 · 키보드 있으면 좋아요', createdAt: '2026-12-20T10:10:00.000Z', votes: ['보컬'] },
+      { id: 'demo-4', artist: '산울림', title: '회상', youtubeUrl: '', videoId: '', recommender: '베이스', memo: '', createdAt: '2026-12-20T10:15:00.000Z', votes: [] }
+    ];
+  }
+
+  function loadDemoState() {
+    let data = null;
+    try {
+      const raw = localStorage.getItem(LS_DEMO);
+      if (raw) data = JSON.parse(raw);
+    } catch (err) { data = null; }
+    if (data && Array.isArray(data.songs)) {
+      applyServerData({ songs: data.songs, maxVotes: data.maxVotes || CONFIG.MAX_VOTES });
+    } else {
+      applyServerData({ songs: demoSeed(), maxVotes: CONFIG.MAX_VOTES });
+      saveDemo();
+    }
+  }
+
+  function saveDemo() {
+    try {
+      localStorage.setItem(LS_DEMO, JSON.stringify({ songs: state.songs, maxVotes: state.maxVotes }));
+    } catch (err) { /* 저장 공간이 막혀 있으면 이번 화면에서만 유지 */ }
+  }
+
+  function loadNickname() {
+    try { state.nickname = (localStorage.getItem(LS_NICK) || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NICK); }
+    catch (err) { state.nickname = ''; }
+  }
+
+  function saveNickname(name) {
+    state.nickname = name;
+    try { localStorage.setItem(LS_NICK, name); } catch (err) { /* 무시 */ }
+  }
+
+  /* ── 불러오기 ──────────────────────────── */
+  async function load(opts) {
+    const silent = !!(opts && opts.silent);
+    if (!silent) {
+      state.loading = true;
+      state.loadError = null;
+      render();
+    }
+    try {
+      if (state.mode === 'demo') {
+        loadDemoState();
+      } else {
+        const data = await apiGet();
+        applyServerData(data);
+      }
+      state.loadError = null;
+      state.loadedAt = Date.now();
+    } catch (err) {
+      state.loadError = err && err.message ? err.message : '목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    } finally {
+      state.loading = false;
+      render();
+    }
+  }
+
+  /* ── 계산 ──────────────────────────────── */
+  function myVoteCount() {
+    if (!state.nickname) return 0;
+    const me = norm(state.nickname);
+    return state.songs.reduce((acc, s) => acc + (s.votes.some((v) => norm(v) === me) ? 1 : 0), 0);
+  }
+
+  function visibleSongs() {
+    const q = norm(state.query);
+    let arr = state.songs.slice();
+    if (q) {
+      arr = arr.filter((s) => norm(s.title).includes(q) || norm(s.artist).includes(q) || norm(s.recommender).includes(q));
+    }
+    const sorters = {
+      votes: (a, b) => (b.votes.length - a.votes.length) || a.createdAt.localeCompare(b.createdAt) || a.title.localeCompare(b.title, 'ko'),
+      new: (a, b) => b.createdAt.localeCompare(a.createdAt) || (b.votes.length - a.votes.length),
+      title: (a, b) => a.title.localeCompare(b.title, 'ko') || a.artist.localeCompare(b.artist, 'ko')
+    };
+    arr.sort(sorters[state.sort] || sorters.votes);
+    return arr;
+  }
+
+  /* ── 렌더 ──────────────────────────────── */
+  function render() {
+    renderHeader();
+    renderStats();
+    renderNotice();
+    renderSort();
+    renderList();
+  }
+
+  function renderHeader() {
+    dom.demoBadge.hidden = state.mode !== 'demo';
+    const hasNick = !!state.nickname;
+    dom.nickLabel.textContent = hasNick ? state.nickname : '닉네임 정하기';
+    dom.nickBtn.classList.toggle('is-empty', !hasNick);
+    dom.nickBtn.setAttribute('aria-label', hasNick ? '닉네임 변경: ' + state.nickname : '닉네임 정하기');
+    dom.nickPrompt.hidden = hasNick;
+  }
+
+  function renderStats() {
+    const loadingEmpty = state.loading && state.songs.length === 0;
+    dom.statSongs.textContent = loadingEmpty ? '–' : String(state.songs.length);
+
+    const people = new Set();
+    state.songs.forEach((s) => {
+      if (s.recommender) people.add(norm(s.recommender));
+      s.votes.forEach((v) => people.add(norm(v)));
+    });
+    dom.statPeople.textContent = loadingEmpty ? '–' : String(people.size);
+
+    if (state.nickname) {
+      const left = Math.max(0, state.maxVotes - myVoteCount());
+      dom.statMine.innerHTML = left + '<small>/' + state.maxVotes + '</small>';
+      dom.statMineLabel.textContent = left === 0 ? '표 다 씀' : '남은 표';
+      dom.statMineWrap.classList.toggle('warn', left === 0);
+    } else {
+      dom.statMine.textContent = '–';
+      dom.statMineLabel.textContent = '남은 표';
+      dom.statMineWrap.classList.remove('warn');
+    }
+  }
+
+  function renderNotice() {
+    let msg = '';
+    let isError = false;
+    if (state.loadError) {
+      msg = state.loadError;
+      isError = true;
+    } else if (state.mode === 'demo') {
+      msg = '데모 모드예요. 지금 누르는 추천·투표는 이 기기 브라우저에만 저장돼요.';
+    }
+    dom.notice.hidden = !msg;
+    dom.notice.className = 'notice' + (isError ? ' error' : '');
+    dom.notice.textContent = '';
+    if (!msg) return;
+    const span = document.createElement('span');
+    span.textContent = msg;
+    dom.notice.appendChild(span);
+    if (isError) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'notice-btn';
+      btn.textContent = '다시 시도';
+      btn.addEventListener('click', () => load());
+      dom.notice.appendChild(btn);
+    }
+  }
+
+  function renderSort() {
+    dom.segmented.querySelectorAll('button[data-sort]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.sort === state.sort ? 'true' : 'false');
+    });
+    dom.searchClear.classList.toggle('show', state.query.length > 0);
+    if (dom.searchInput.value !== state.query) dom.searchInput.value = state.query;
+  }
+
+  function setFieldError(input, errEl, message) {
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    errEl.textContent = message;
+    errEl.hidden = false;
+  }
+  function clearFieldError(input, errEl) {
+    input.classList.remove('invalid');
+    input.removeAttribute('aria-invalid');
+    errEl.textContent = '';
+    errEl.hidden = true;
+  }
+  function clearAddErrors() {
+    clearFieldError(dom.fArtist, dom.errArtist);
+    clearFieldError(dom.fTitle, dom.errTitle);
+    clearFieldError(dom.fUrl, dom.errUrl);
+    clearFieldError(dom.fBy, dom.errBy);
+    clearFieldError(dom.fMemo, dom.errMemo);
+    dom.addFormErr.hidden = true;
+    dom.addFormErr.textContent = '';
+  }
+  function showFormError(message) {
+    dom.addFormErr.textContent = message;
+    dom.addFormErr.hidden = false;
+  }
+
+  function renderSkeleton() {
+    dom.list.textContent = '';
+    for (let i = 0; i < 3; i++) {
+      const d = document.createElement('div');
+      d.className = 'skel';
+      d.style.animationDelay = (i * 0.12) + 's';
+      dom.list.appendChild(d);
+    }
+    dom.empty.hidden = true;
+  }
+
+  function renderEmptySearch() {
+    dom.empty.textContent = '';
+    const icon = document.createElement('div');
+    icon.className = 'empty-pick';
+    icon.innerHTML = ICON.pick;
+    const h3 = document.createElement('h3');
+    const p = document.createElement('p');
+    if (state.songs.length === 0) {
+      h3.textContent = '아직 추천된 곡이 없어요';
+      p.textContent = '첫 곡을 추천해 보세요. 유튜브 링크가 있으면 같이 볼 수 있어요.';
+    } else {
+      h3.textContent = '검색 결과가 없어요';
+      p.textContent = '‘' + state.query.trim() + '’에 맞는 곡이 없어요. 다른 말로 검색해 보세요.';
+    }
+    dom.empty.append(icon, h3, p);
+    if (state.songs.length === 0) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'empty-cta';
+      btn.textContent = '첫 곡 추천하기';
+      btn.addEventListener('click', onAddClick);
+      dom.empty.appendChild(btn);
+    }
+    dom.empty.hidden = false;
+  }
+
+  function renderList() {
+    if (state.loading && state.songs.length === 0) {
+      renderSkeleton();
+      return;
+    }
+    const arr = visibleSongs();
+    if (arr.length === 0) {
+      dom.list.textContent = '';
+      renderEmptySearch();
+      return;
+    }
+    dom.empty.hidden = true;
+    const frag = document.createDocumentFragment();
+    arr.forEach((song) => frag.appendChild(renderSongCard(song)));
+    dom.list.textContent = '';
+    dom.list.appendChild(frag);
+  }
+
+  function renderSongCard(song) {
+    const me = state.nickname;
+    const isMine = !!me && norm(song.recommender) === norm(me);
+    const voted = !!me && song.votes.some((v) => norm(v) === norm(me));
+    const pending = state.pendingVotes.has(song.id);
+    const count = song.votes.length;
+
+    const card = document.createElement('article');
+    card.className = 'song' + (voted ? ' voted' : '') + (state.highlightId === song.id ? ' flash' : '');
+    card.dataset.id = song.id;
+
+    const main = document.createElement('div');
+    main.className = 'song-main';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'title-row';
+    const title = document.createElement('h3');
+    title.className = 'song-title';
+    title.textContent = song.title;
+    titleRow.appendChild(title);
+    if (isMine) {
+      const tag = document.createElement('span');
+      tag.className = 'tag-mine';
+      tag.textContent = '내 추천';
+      titleRow.appendChild(tag);
+    }
+    main.appendChild(titleRow);
+
+    const artist = document.createElement('p');
+    artist.className = 'song-artist';
+    artist.textContent = song.artist;
+    main.appendChild(artist);
+
+    if (song.youtubeUrl) {
+      const a = document.createElement('a');
+      a.className = 'yt';
+      a.href = song.youtubeUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', song.title + ' 유튜브로 듣기 (새 창)');
+      if (song.videoId) {
+        const img = document.createElement('img');
+        img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(song.videoId) + '/mqdefault.jpg';
+        img.alt = '';
+        img.width = 56;
+        img.height = 32;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+          const ph = document.createElement('span');
+          ph.className = 'yt-ph';
+          ph.innerHTML = ICON.play;
+          img.replaceWith(ph);
+        });
+        a.appendChild(img);
+      } else {
+        const ph = document.createElement('span');
+        ph.className = 'yt-ph';
+        ph.innerHTML = ICON.play;
+        a.appendChild(ph);
+      }
+      const ytLabel = document.createElement('span');
+      ytLabel.className = 'yt-label';
+      ytLabel.textContent = '유튜브에서 듣기';
+      a.appendChild(ytLabel);
+      main.appendChild(a);
+    }
+
+    if (song.memo) {
+      const memo = document.createElement('p');
+      memo.className = 'memo';
+      memo.textContent = song.memo;
+      main.appendChild(memo);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const by = document.createElement('span');
+    by.className = 'by';
+    by.append('추천 ');
+    const byName = document.createElement('b');
+    byName.textContent = song.recommender;
+    by.appendChild(byName);
+    meta.appendChild(by);
+
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.textContent = '·';
+    meta.appendChild(dot);
+
+    const time = document.createElement('span');
+    time.textContent = timeAgo(song.createdAt);
+    meta.appendChild(time);
+
+    if (count > 0) {
+      const expanded = state.expandedVoters.has(song.id);
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = 'voters-toggle';
+      tog.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      tog.setAttribute('aria-label', song.title + ' 투표한 멤버 ' + count + '명 보기');
+      const togText = document.createElement('span');
+      togText.textContent = '투표한 멤버 ' + count + '명';
+      const chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.innerHTML = ICON.chevron;
+      tog.append(togText, chev);
+      tog.addEventListener('click', () => {
+        if (state.expandedVoters.has(song.id)) state.expandedVoters.delete(song.id);
+        else state.expandedVoters.add(song.id);
+        renderList();
+      });
+      meta.appendChild(tog);
+    }
+
+    if (isMine && state.confirmingDelete !== song.id) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'link-btn del';
+      del.textContent = '삭제';
+      del.setAttribute('aria-label', song.title + ' 삭제');
+      del.addEventListener('click', () => {
+        state.confirmingDelete = song.id;
+        renderList();
+      });
+      meta.appendChild(del);
+    }
+    main.appendChild(meta);
+
+    if (count > 0 && state.expandedVoters.has(song.id)) {
+      const panel = document.createElement('div');
+      panel.className = 'voters';
+      song.votes.forEach((v) => {
+        const chip = document.createElement('span');
+        const mine = !!me && norm(v) === norm(me);
+        chip.className = 'chip' + (mine ? ' me' : '');
+        chip.textContent = mine ? v + ' (나)' : v;
+        panel.appendChild(chip);
+      });
+      main.appendChild(panel);
+    }
+
+    if (isMine && state.confirmingDelete === song.id) {
+      const box = document.createElement('div');
+      box.className = 'del-confirm';
+      const q = document.createElement('span');
+      q.className = 'grow';
+      q.textContent = '이 곡을 삭제할까요? 모인 투표도 같이 사라져요.';
+      const yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'mini-btn danger';
+      yes.textContent = '삭제';
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'mini-btn';
+      no.textContent = '취소';
+      yes.addEventListener('click', () => onDeleteSong(song.id));
+      no.addEventListener('click', () => { state.confirmingDelete = null; renderList(); });
+      box.append(q, yes, no);
+      main.appendChild(box);
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vote-btn' + (voted ? ' voted' : '');
+    btn.disabled = pending;
+    btn.setAttribute('aria-pressed', voted ? 'true' : 'false');
+    btn.setAttribute('aria-label', (voted ? song.title + ' 투표 취소' : song.title + '에 투표') + ' · 현재 ' + count + '표');
+    const cnt = document.createElement('span');
+    cnt.className = 'count';
+    cnt.textContent = String(count);
+    const vlabel = document.createElement('span');
+    vlabel.className = 'vlabel';
+    if (voted) vlabel.innerHTML = ICON.check;
+    vlabel.append(voted ? '투표됨' : '투표');
+    btn.append(cnt, vlabel);
+    btn.addEventListener('click', () => onToggleVote(song.id));
+
+    card.append(main, btn);
+    return card;
+  }
+
+  function toast(message, type) {
+    if (!message) return;
+    dom.toast.textContent = message;
+    dom.toast.className = 'toast' + (type ? ' ' + type : '');
+    void dom.toast.offsetWidth;
+    dom.toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { dom.toast.classList.remove('show'); }, 2800);
+  }
+
+  /* ── 바텀 시트 ─────────────────────────── */
+  const sheetIds = ['nickSheet', 'addSheet'];
+  const sheetTimers = {};
+
+  function openSheet(id) {
+    sheetIds.forEach((other) => { if (other !== id) closeSheetNow(other); });
+    const el = $(id);
+    clearTimeout(sheetTimers[id]);
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('open');
+    dom.backdrop.hidden = false;
+    void dom.backdrop.offsetWidth;
+    dom.backdrop.classList.add('show');
+    document.documentElement.classList.add('sheet-open');
+  }
+
+  function closeSheet(id) {
+    const el = $(id);
+    if (!el.classList.contains('open')) return;
+    el.classList.remove('open');
+    clearTimeout(sheetTimers[id]);
+    sheetTimers[id] = setTimeout(() => { el.hidden = true; }, 340);
+    if (!sheetIds.some((x) => $(x).classList.contains('open'))) {
+      dom.backdrop.classList.remove('show');
+      setTimeout(() => {
+        if (!sheetIds.some((x) => $(x).classList.contains('open'))) dom.backdrop.hidden = true;
+      }, 260);
+      document.documentElement.classList.remove('sheet-open');
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        try { lastFocused.focus({ preventScroll: true }); } catch (err) { /* 무시 */ }
+      }
+    }
+  }
+
+  function closeSheetNow(id) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove('open');
+    el.hidden = true;
+    clearTimeout(sheetTimers[id]);
+  }
+
+  function closeTopSheet() {
+    for (let i = sheetIds.length - 1; i >= 0; i--) {
+      if ($(sheetIds[i]).classList.contains('open')) {
+        closeSheet(sheetIds[i]);
+        pendingAfterNick = null;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ── 닉네임 ────────────────────────────── */
+  function requireNickname(pending) {
+    if (state.nickname) return true;
+    pendingAfterNick = pending || null;
+    openNickSheet(false);
+    return false;
+  }
+
+  function openNickSheet(isChange) {
+    lastFocused = document.activeElement;
+    dom.nickErr.hidden = true;
+    dom.nickInput.classList.remove('invalid');
+    dom.nickInput.value = state.nickname || '';
+    dom.nickHint.textContent = isChange && state.nickname
+      ? '이름을 바꾸면, 예전 이름으로 남긴 추천·투표는 그대로 남아요.'
+      : '최대 12자 · 한글·영문·숫자 아무거나 · 이 기기에만 저장돼요';
+    openSheet('nickSheet');
+    try { dom.nickInput.focus({ preventScroll: true }); } catch (err) { dom.nickInput.focus(); }
+  }
+
+  function showNickError(message) {
+    dom.nickErr.textContent = message;
+    dom.nickErr.hidden = false;
+    dom.nickInput.classList.add('invalid');
+  }
+
+  function onNickSubmit(e) {
+    e.preventDefault();
+    const raw = dom.nickInput.value.replace(/\s+/g, ' ').trim();
+    if (!raw) { showNickError('닉네임을 입력해 주세요.'); dom.nickInput.focus(); return; }
+    if (raw.length > MAX_NICK) { showNickError('닉네임은 ' + MAX_NICK + '자까지 쓸 수 있어요.'); dom.nickInput.focus(); return; }
+    const had = state.nickname;
+    saveNickname(raw);
+    closeSheet('nickSheet');
+    render();
+    const pending = pendingAfterNick;
+    pendingAfterNick = null;
+    if (pending && pending.type === 'add') {
+      openAddSheet();
+    } else if (pending && pending.type === 'vote') {
+      onToggleVote(pending.songId);
+    } else if (had) {
+      toast('닉네임을 바꿨어요');
+    } else {
+      toast('‘' + raw + '’ 닉네임으로 참가했어요');
+    }
+  }
+
+  /* ── 곡 추가 ───────────────────────────── */
+  function onAddClick() {
+    if (!requireNickname({ type: 'add' })) return;
+    openAddSheet();
+  }
+
+  function openAddSheet() {
+    lastFocused = document.activeElement;
+    clearAddErrors();
+    dom.fBy.value = state.nickname || '';
+    openSheet('addSheet');
+    try { dom.fArtist.focus({ preventScroll: true }); } catch (err) { dom.fArtist.focus(); }
+  }
+
+  function resetAddForm() {
+    dom.fArtist.value = '';
+    dom.fTitle.value = '';
+    dom.fUrl.value = '';
+    dom.fMemo.value = '';
+    clearAddErrors();
+  }
+
+  function setAddSubmitting(on) {
+    dom.addSubmit.disabled = on;
+    dom.addSubmit.textContent = '';
+    if (on) {
+      const sp = document.createElement('span');
+      sp.className = 'btn-spinner';
+      dom.addSubmit.appendChild(sp);
+      dom.addSubmit.append('올리는 중…');
+    } else {
+      dom.addSubmit.textContent = '추천 올리기';
+    }
+  }
+
+  function onAddSubmit(e) {
+    e.preventDefault();
+    if (state.addPending) return;
+    clearAddErrors();
+
+    const artist = dom.fArtist.value.replace(/\s+/g, ' ').trim();
+    const title = dom.fTitle.value.replace(/\s+/g, ' ').trim();
+    const recommender = dom.fBy.value.replace(/\s+/g, ' ').trim();
+    const memo = dom.fMemo.value.replace(/\r\n/g, '\n').trim();
+    const urlRaw = dom.fUrl.value.trim();
+
+    let bad = false;
+    let firstBad = null;
+    if (!artist) { setFieldError(dom.fArtist, dom.errArtist, '아티스트를 입력해 주세요.'); bad = true; firstBad = firstBad || dom.fArtist; }
+    else if (artist.length > 40) { setFieldError(dom.fArtist, dom.errArtist, '아티스트는 40자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fArtist; }
+    if (!title) { setFieldError(dom.fTitle, dom.errTitle, '곡명을 입력해 주세요.'); bad = true; firstBad = firstBad || dom.fTitle; }
+    else if (title.length > 60) { setFieldError(dom.fTitle, dom.errTitle, '곡명은 60자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fTitle; }
+    if (!recommender) { setFieldError(dom.fBy, dom.errBy, '추천인 이름을 입력해 주세요.'); bad = true; firstBad = firstBad || dom.fBy; }
+    else if (recommender.length > MAX_NICK) { setFieldError(dom.fBy, dom.errBy, '추천인은 ' + MAX_NICK + '자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fBy; }
+
+    let yt = { url: '', videoId: '' };
+    if (urlRaw) {
+      const parsed = parseYoutube(urlRaw);
+      if (parsed.error) { setFieldError(dom.fUrl, dom.errUrl, parsed.error); bad = true; firstBad = firstBad || dom.fUrl; }
+      else yt = parsed;
+    }
+    if (memo.length > 100) { setFieldError(dom.fMemo, dom.errMemo, '메모는 100자까지 쓸 수 있어요.'); bad = true; firstBad = firstBad || dom.fMemo; }
+    if (bad) { if (firstBad) firstBad.focus(); return; }
+
+    const dupKey = norm(artist) + '|' + norm(title);
+    const dup = state.songs.find((s) => norm(s.artist) + '|' + norm(s.title) === dupKey);
+    if (dup) {
+      showFormError('이미 목록에 있어요: ' + dup.artist + ' - ' + dup.title + ' (추천 ' + dup.recommender + ')');
+      return;
+    }
+
+    submitAdd({
+      action: 'add_song',
+      artist: artist,
+      title: title,
+      youtubeUrl: yt.url,
+      videoId: yt.videoId,
+      recommender: recommender,
+      memo: memo
+    });
+  }
+
+  async function submitAdd(payload) {
+    state.addPending = true;
+    setAddSubmitting(true);
+    try {
+      let addedId = null;
+      if (state.mode === 'demo') {
+        addedId = 'demo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        state.songs.unshift({
+          id: addedId,
+          artist: payload.artist,
+          title: payload.title,
+          youtubeUrl: payload.youtubeUrl,
+          videoId: payload.videoId,
+          recommender: payload.recommender,
+          memo: payload.memo,
+          createdAt: new Date().toISOString(),
+          votes: []
+        });
+        saveDemo();
+      } else {
+        const data = await apiPost({
+          action: 'add_song',
+          artist: payload.artist,
+          title: payload.title,
+          youtubeUrl: payload.youtubeUrl,
+          recommender: payload.recommender,
+          memo: payload.memo
+        });
+        applyServerData(data);
+        addedId = data.addedId || null;
+        if (!addedId) {
+          const key = norm(payload.artist) + '|' + norm(payload.title);
+          const found = state.songs.find((s) => norm(s.artist) + '|' + norm(s.title) === key);
+          addedId = found ? found.id : null;
+        }
+      }
+      state.addPending = false;
+      setAddSubmitting(false);
+      closeSheet('addSheet');
+      resetAddForm();
+      if (state.query) { state.query = ''; }
+      state.highlightId = addedId;
+      render();
+      setTimeout(() => {
+        if (!addedId) return;
+        const el = dom.list.querySelector('[data-id="' + addedId + '"]');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 80);
+      setTimeout(() => {
+        if (state.highlightId === addedId) { state.highlightId = null; renderList(); }
+      }, 2300);
+      toast('추천 곡을 올렸어요!');
+    } catch (err) {
+      state.addPending = false;
+      setAddSubmitting(false);
+      showFormError(err && err.message ? err.message : '곡을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  /* ── 투표 ──────────────────────────────── */
+  async function onToggleVote(songId) {
+    const song = state.songs.find((s) => s.id === songId);
+    if (!song) return;
+    if (!requireNickname({ type: 'vote', songId: songId })) return;
+    if (state.pendingVotes.has(songId)) return;
+
+    const me = state.nickname;
+    const votedByMe = song.votes.some((v) => norm(v) === norm(me));
+    if (!votedByMe && myVoteCount() >= state.maxVotes) {
+      toast('표를 모두 썼어요(최대 ' + state.maxVotes + '표). 다른 곡의 투표를 먼저 취소해 주세요.', 'warn');
+      return;
+    }
+
+    const snapshot = cloneSongs(state.songs);
+    if (votedByMe) song.votes = song.votes.filter((v) => norm(v) !== norm(me));
+    else song.votes = song.votes.concat([me]);
+    state.pendingVotes.add(songId);
+    render();
+
+    try {
+      if (state.mode === 'demo') {
+        saveDemo();
+      } else {
+        const data = await apiPost({ action: 'toggle_vote', songId: songId, voter: me });
+        applyServerData(data);
+      }
+    } catch (err) {
+      if (state.mode === 'demo') {
+        state.songs = snapshot;
+      }
+      toast(err && err.message ? err.message : '투표하지 못했어요. 잠시 후 다시 시도해 주세요.', 'error');
+      if (state.mode === 'live') {
+        try {
+          const data = await apiGet();
+          applyServerData(data);
+          state.loadError = null;
+        } catch (err2) { /* 다음 렌더에서 기존 목록 유지 */ }
+      }
+    } finally {
+      state.pendingVotes.delete(songId);
+      render();
+    }
+  }
+
+  /* ── 삭제 ──────────────────────────────── */
+  async function onDeleteSong(songId) {
+    const song = state.songs.find((s) => s.id === songId);
+    if (!song) return;
+    if (!state.nickname || norm(song.recommender) !== norm(state.nickname)) {
+      state.confirmingDelete = null;
+      renderList();
+      toast('추천한 사람만 삭제할 수 있어요.', 'error');
+      return;
+    }
+    try {
+      if (state.mode === 'demo') {
+        state.songs = state.songs.filter((s) => s.id !== songId);
+        saveDemo();
+      } else {
+        const data = await apiPost({ action: 'delete_song', id: songId, recommender: state.nickname });
+        applyServerData(data);
+      }
+      state.confirmingDelete = null;
+      state.expandedVoters.delete(songId);
+      render();
+      toast('곡을 삭제했어요');
+    } catch (err) {
+      state.confirmingDelete = null;
+      renderList();
+      toast(err && err.message ? err.message : '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.', 'error');
+      if (state.mode === 'live' && err && (err.code === 'NOT_FOUND' || err.code === 'FORBIDDEN')) {
+        load({ silent: true });
+      }
+    }
+  }
+
+  /* ── 이벤트 연결 ───────────────────────── */
+  function bindEvents() {
+    dom.nickBtn.addEventListener('click', () => openNickSheet(true));
+    dom.nickPromptBtn.addEventListener('click', () => openNickSheet(false));
+    dom.nickForm.addEventListener('submit', onNickSubmit);
+    dom.nickCancel.addEventListener('click', () => { pendingAfterNick = null; closeSheet('nickSheet'); });
+    dom.nickInput.addEventListener('input', () => {
+      dom.nickErr.hidden = true;
+      dom.nickInput.classList.remove('invalid');
+    });
+
+    dom.addBtn.addEventListener('click', onAddClick);
+    dom.addForm.addEventListener('submit', onAddSubmit);
+    dom.addCancel.addEventListener('click', () => { closeSheet('addSheet'); resetAddForm(); });
+
+    dom.refreshBtn.addEventListener('click', async () => {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      dom.refreshBtn.disabled = true;
+      dom.refreshIcon.classList.add('spin');
+      await load({ silent: true });
+      dom.refreshIcon.classList.remove('spin');
+      dom.refreshBtn.disabled = false;
+      state.refreshing = false;
+      if (state.loadError) toast(state.loadError, 'error');
+      else toast('최신 목록으로 맞췄어요');
+    });
+
+    dom.segmented.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sort]');
+      if (!btn) return;
+      state.sort = btn.dataset.sort;
+      renderSort();
+      renderList();
+    });
+
+    dom.searchInput.addEventListener('input', () => {
+      state.query = dom.searchInput.value;
+      dom.searchClear.classList.toggle('show', state.query.length > 0);
+      renderList();
+    });
+    dom.searchClear.addEventListener('click', () => {
+      state.query = '';
+      dom.searchInput.value = '';
+      dom.searchClear.classList.remove('show');
+      renderList();
+      dom.searchInput.focus();
+    });
+
+    dom.backdrop.addEventListener('click', closeTopSheet);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeTopSheet();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !state.loading && state.loadedAt &&
+          Date.now() - state.loadedAt > 15000 && state.pendingVotes.size === 0 && !state.addPending) {
+        load({ silent: true });
+      }
+    });
+  }
+
+  /* ── 시작 ──────────────────────────────── */
+  function init() {
+    loadNickname();
+    bindEvents();
+    render();
+    load();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
